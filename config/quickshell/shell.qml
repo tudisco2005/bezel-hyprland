@@ -86,7 +86,7 @@ ShellRoot {
     // Screen time and equalizer have to run from the start
     readonly property var running: [Darci.Usage, Darci.Equalizer, Darci.Notifications]
 
-    // quickshell ipc call panel toggle time|usage|map|control|media|network|power|notifications
+    // quickshell ipc call panel toggle time|usage|map|audio|system|battery|media|network|power|notifications
     IpcHandler {
         target: "panel"
         function toggle(name: string): void { Panels.toggle(name, Hyprland.focusedMonitor?.name ?? ""); }

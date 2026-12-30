@@ -76,8 +76,13 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | pallini privacy (se serve) | | passaci sopra: quali app |
 | | tazza | lo schermo resta acceso | |
 | | campanella | notifiche | destro: non disturbare |
-| | rete, audio, batteria/spegnimento | pannello | si aprono anche fermandoci il mouse · rotella sull'audio: volume |
+| | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come i tre sotto |
+| | audio | volume, uscita, microfono | rotella: volume · destro: muto |
+| | sistema | CPU, RAM e profilo energetico | si colora quando la macchina è sotto sforzo |
+| | batteria (solo portatili) | carica, profilo energetico, luminosità | |
+| | meteo attuale | previsioni | |
 | | data e ora | calendario e meteo | |
+| | spegnimento, sempre in fondo | blocca, sospendi, esci, riavvia, spegni | gli ultimi tre vanno tenuti premuti |
 
 Pallini: **verde** microfono, **arancione** fotocamera, **blu** posizione, **viola** condivisione dello schermo.
 

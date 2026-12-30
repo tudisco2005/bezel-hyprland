@@ -13,6 +13,7 @@ Singleton {
     property string current: ""
     property string screenName: ""
     property bool byHover: false
+    property bool switching: false     // the open panel took the place of another one
 
     property string hoverItem: ""      // panel of the icon under the mouse
     property string hoverScreen: ""
@@ -24,12 +25,18 @@ Singleton {
             close();
         } else {
             byHover = false;
-            screenName = screen;
-            current = name;
+            show(name, screen);
         }
     }
 
+    function show(name: string, screen: string): void {
+        switching = current !== "" && screenName === screen;
+        screenName = screen;
+        current = name;
+    }
+
     function close(): void {
+        switching = false;
         current = "";
         byHover = false;
     }
@@ -59,9 +66,8 @@ Singleton {
         onTriggered: {
             if (!root.hoverItem || (root.current !== "" && !root.byHover) || root.current === root.hoverItem)
                 return;
-            root.screenName = root.hoverScreen;
             root.byHover = true;
-            root.current = root.hoverItem;
+            root.show(root.hoverItem, root.hoverScreen);
         }
     }
     Timer {

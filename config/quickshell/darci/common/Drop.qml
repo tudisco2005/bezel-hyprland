@@ -17,13 +17,29 @@ PanelWindow {
     property Component backdrop: Component { Orbs {} }   // behind the content, out to the edges
 
     readonly property bool shown: Panels.current === name && Panels.screenName === bar.modelData.name
-    property real reveal: shown ? 1 : 0
-    Behavior on reveal {
-        NumberAnimation {
-            duration: root.shown ? 280 : 150
-            easing.type: root.shown ? Easing.OutQuint : Easing.InCubic
+    property real reveal: 0
+    property real clarity: 1    // of the content, fades in when the panel takes the place of another one
+    // From one panel to the next: the old one is gone at once and the new one is there at full size, only its
+    // content fades in. Two panels rolling at the same time were visible through each other.
+    onShownChanged: {
+        roll.stop();
+        appear.stop();
+        clarity = 1;
+        if (Panels.switching || (!shown && Panels.current !== "")) {
+            reveal = shown ? 1 : 0;
+            if (shown) {
+                clarity = 0;
+                appear.start();
+            }
+        } else {
+            roll.to = shown ? 1 : 0;
+            roll.duration = shown ? 280 : 150;
+            roll.easing.type = shown ? Easing.OutQuint : Easing.InCubic;
+            roll.start();
         }
     }
+    NumberAnimation { id: roll; target: root; property: "reveal" }
+    NumberAnimation { id: appear; target: root; property: "clarity"; to: 1; duration: 160; easing.type: Easing.OutCubic }
 
     readonly property bool hanging: at >= 0
     readonly property bool joinLeft: hanging || side !== Qt.AlignLeft
@@ -84,7 +100,8 @@ PanelWindow {
         height: Math.max(0, root.drop)
         clip: true
         focus: true
-        HoverHandler { onHoveredChanged: Panels.hoverPanel = hovered }
+        // only while it is the open one: a hidden panel must not count as "the mouse is still on it"
+        HoverHandler { enabled: root.shown; onHoveredChanged: Panels.hoverPanel = hovered }
         // used, not only looked at: it stays open until Escape or a click elsewhere
         PointHandler { onActiveChanged: if (active) Panels.byHover = false }
         Component.onDestruction: Panels.hoverPanel = false
@@ -95,7 +112,7 @@ PanelWindow {
             active: root.visible
             x: root.padding + (root.joinLeft ? Theme.joinRadius : 0)
             y: root.padding - (1 - root.reveal) * 24
-            opacity: root.reveal
+            opacity: root.reveal * root.clarity
             sourceComponent: root.content
         }
     }

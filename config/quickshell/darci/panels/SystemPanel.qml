@@ -1,52 +1,31 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Services.UPower as Power
 import qs.darci.common
 import qs.darci.services
 
-// Volume, brightness, the microphone and how hard the machine works
+// How hard the machine works, and how hard it may (power profile; with a battery that is in BatteryPanel)
 ColumnLayout {
     id: root
 
     readonly property int contentWidth: 336
     spacing: 0
 
-    component Gap: Item { implicitHeight: 14; implicitWidth: 1 }
-
-    LevelSlider {
+    Segments {
         Layout.preferredWidth: root.contentWidth
-        icon: Audio.icon
-        percent: Audio.percent
-        off: Audio.muted
-        onIconClicked: Audio.toggleMute()
-        onMoved: value => Audio.setVolume(value, 1)
-        onStepped: direction => Audio.step(direction)
+        Layout.bottomMargin: 16
+        visible: !Battery.present
+        options: [
+            { value: Power.PowerProfile.PowerSaver, name: "Saver", icon: "󰌪" },
+            { value: Power.PowerProfile.Balanced, name: "Balanced", icon: "󰗑" },
+            { value: Power.PowerProfile.Performance, name: "Perform", icon: "󰓅" }
+        ].filter(o => o.value !== Power.PowerProfile.Performance || Power.PowerProfiles.hasPerformanceProfile)
+        value: Power.PowerProfiles.profile
+        onPicked: value => Power.PowerProfiles.profile = value
     }
-    LevelSlider {
-        Layout.preferredWidth: root.contentWidth
-        visible: Brightness.device !== ""
-        icon: "󰃠"
-        tint: Theme.amber
-        percent: Brightness.percent
-        onMoved: value => Brightness.set(value)
-        onStepped: direction => Brightness.step(direction)
-    }
-
-    Gap { implicitHeight: 8 }
-
-    ToggleRow {
-        Layout.fillWidth: true
-        icon: Audio.micMuted ? "󰍭" : "󰍬"
-        name: "Microphone"
-        status: Audio.micMuted ? "Muted" : Audio.source?.description ?? "No input"
-        on: !Audio.micMuted && Audio.source !== null
-        available: Audio.source !== null
-        onToggled: Audio.toggleMic()
-    }
-
-    Gap {}
 
     Item {
-        Layout.fillWidth: true
+        Layout.preferredWidth: root.contentWidth
         implicitHeight: 18
 
         Row {

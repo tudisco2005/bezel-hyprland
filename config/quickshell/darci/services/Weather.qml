@@ -4,8 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Forecast from open-meteo.com. Only asks when the panel is opened and the last answer
-// is older than half an hour. The place is the city of the system time zone until
+// Forecast from open-meteo.com, at most every half an hour. The place is the city of the system time zone until
 // another one is chosen in the panel.
 Singleton {
     id: root
@@ -56,8 +55,16 @@ Singleton {
 
     onPlaceChanged: {
         fetchedAt = 0;
-        if (now)
-            refresh();
+        Qt.callLater(refresh); // later: the command below still holds the old place at this point
+    }
+
+    // The bar always shows the weather. Asks again when the answer is older than half an hour (see refresh),
+    // and every few minutes as long as there is none (no network yet after the login)
+    Timer {
+        interval: 180000
+        running: true
+        repeat: true
+        onTriggered: root.refresh()
     }
 
     Process {

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import qs.config
+import qs.bezel.config as BezelConfig
 import qs.bezel.services as Bezel
 import qs.services as Nucleus
 import qs.darci.bar
@@ -52,18 +53,6 @@ Row {
         onRightClicked: Store.resetStopwatch()
         Glyph { height: parent.height; text: Store.stopwatchRunning ? "󱎫" : "󰏤"; color: time.color }
         Stopwatch { id: time; height: parent.height; color: Store.stopwatchRunning ? Theme.water : Theme.dim }
-    }
-
-    // Only there when the machine is struggling
-    BarItem {
-        visible: SysInfo.warning
-        onClicked: root.requested("control")
-        Glyph { height: parent.height; text: "󰓅"; color: SysInfo.critical ? Theme.coral : Theme.amber }
-        Numeral {
-            height: parent.height
-            text: SysInfo.cpu > 70 ? `CPU ${SysInfo.cpu}%` : `RAM ${SysInfo.memory}%`
-            color: SysInfo.critical ? Theme.coral : Theme.amber
-        }
     }
 
     Row {
@@ -161,24 +150,52 @@ Row {
         }
 
         PanelItem {
-            name: "control"
+            name: "audio"
             onRightClicked: Audio.toggleMute()
             onScrolled: direction => Audio.step(direction)
             Glyph { height: parent.height; text: Audio.icon; color: Audio.muted ? Theme.faint : Theme.text }
             Glyph { height: parent.height; visible: Audio.micMuted; text: "󰍭"; color: Theme.faint }
         }
 
-        // Battery and session. Without a battery only the power icon
+        // Processor and memory: a quiet icon, coloured and with the number when the machine is struggling
         PanelItem {
-            name: "power"
+            id: system
+            name: "system"
+            readonly property color level: SysInfo.critical ? Theme.coral : SysInfo.warning ? Theme.amber : Theme.text
+            Glyph { height: parent.height; text: "󰓅"; color: system.level }
             Numeral {
                 height: parent.height
-                visible: Battery.present
+                visible: SysInfo.warning
+                text: SysInfo.cpu > 70 ? `CPU ${SysInfo.cpu}%` : `RAM ${SysInfo.memory}%`
+                color: system.level
+            }
+        }
+
+        PanelItem {
+            name: "battery"
+            visible: Battery.present
+            Numeral {
+                height: parent.height
                 text: Battery.percent
                 color: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.text
             }
-            BatteryCell { visible: Battery.present; anchors.verticalCenter: parent.verticalCenter }
-            Glyph { height: parent.height; visible: !Battery.present; text: "󰐥" }
+            BatteryCell { anchors.verticalCenter: parent.verticalCenter }
+        }
+
+        // Weather right now, opens the forecast (same panel as the clock)
+        PanelItem {
+            name: "time"
+            peek: false
+            open: false     // the clock next to it lights up
+            visible: Weather.now !== null
+            spacing: 5
+            Glyph {
+                height: parent.height
+                text: Weather.now ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""
+                font.pixelSize: 16
+                color: Theme.water
+            }
+            Numeral { height: parent.height; text: Weather.now ? `${Math.round(Weather.now.temperature)}°` : "" }
         }
 
         // Date and time, opens calendar and weather
@@ -200,6 +217,12 @@ Row {
                 font.weight: Font.Bold
                 color: Theme.coral
             }
+        }
+
+        // Session, always the last one
+        PanelItem {
+            name: "power"
+            Glyph { height: parent.height; text: "󰐥"; color: BezelConfig.Base.error }
         }
     }
 }

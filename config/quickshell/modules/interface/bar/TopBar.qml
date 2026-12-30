@@ -10,7 +10,7 @@ import qs.darci.panels
 import qs.darci.services
 
 // The bar at the top. Left: launcher and the app in front. Middle: workspaces with the icons of their apps.
-// Right: what is playing, tray, status icons, notifications, date and time, session.
+// Right: what is playing, tray, status icons, weather, date and time, session at the very end.
 // Everything else hangs down from it as a panel (darci/panels), joined to bar and frame.
 PanelWindow {
     id: bar
@@ -113,10 +113,16 @@ PanelWindow {
         content: Component { TimePanel {} }
     }
     Drop {
-        name: "control"
+        name: "audio"
         bar: bar
         side: Qt.AlignRight
-        content: Component { ControlPanel {} }
+        content: Component { AudioPanel {} }
+    }
+    Drop {
+        name: "system"
+        bar: bar
+        side: Qt.AlignRight
+        content: Component { SystemPanel {} }
     }
     Drop {
         name: "media"
@@ -132,10 +138,16 @@ PanelWindow {
         content: Component { NetworkPanel {} }
     }
     Drop {
+        name: "battery"
+        bar: bar
+        side: Qt.AlignRight
+        content: Component { BatteryPanel {} }
+    }
+    Drop {
         name: "power"
         bar: bar
         side: Qt.AlignRight
-        content: Component { PowerPanel {} }
+        content: Component { SessionPanel {} }
     }
     Drop {
         name: "notifications"
@@ -147,6 +159,6 @@ PanelWindow {
     Waterline {
         screen: bar.screen
         surfaceY: (bar.workspace?.hasFullscreen ?? false) ? 0 : Theme.barHeight
-        suppressed: ["control", "power"].includes(bar.panel)
+        suppressed: ["audio", "battery"].includes(bar.panel)
     }
 }
