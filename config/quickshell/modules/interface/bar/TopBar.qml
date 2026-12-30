@@ -89,10 +89,11 @@ PanelWindow {
         }
     }
 
-    // Date, time and weather in the middle of the screen, whatever is on the sides. Opens calendar and weather
+    // Date, time and weather. The time itself sits in the exact middle of the screen, whatever the width of
+    // date and weather beside it. Opens calendar and weather
     BarItem {
         id: clock
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: Math.round(bar.width / 2 - padding - time.x - time.width / 2)
         padding: 10
         spacing: 9
         open: bar.panel === "time"
@@ -106,6 +107,7 @@ PanelWindow {
             color: Theme.dim
         }
         Numeral {
+            id: time
             height: parent.height
             text: Qt.formatDateTime(now.date, "HH:mm")
             font.pixelSize: 15
