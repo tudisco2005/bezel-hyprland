@@ -9,7 +9,7 @@ import qs.darci.common
 import qs.darci.panels
 import qs.darci.services
 
-// The bar at the top. Left: launcher, the app in front, workspaces with the icons of their apps. Middle: weather, date and time.
+// The bar at the top. Left: launcher, the app in front, workspaces with the icons of their apps. Middle: date, time and weather.
 // Right: what is playing, tray, status icons, session at the very end.
 // Everything else hangs down from it as a panel (darci/panels), joined to bar and frame.
 PanelWindow {
@@ -89,7 +89,7 @@ PanelWindow {
         }
     }
 
-    // Weather, date and time in the middle of the screen, whatever is on the sides. Opens calendar and weather
+    // Date, time and weather in the middle of the screen, whatever is on the sides. Opens calendar and weather
     BarItem {
         id: clock
         anchors.horizontalCenter: parent.horizontalCenter
@@ -99,19 +99,6 @@ PanelWindow {
         onClicked: bar.toggle("time")
 
         SystemClock { id: now; precision: SystemClock.Minutes }
-        // Weather right now
-        Glyph {
-            height: parent.height
-            visible: Weather.now !== null
-            text: Weather.now ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""
-            font.pixelSize: 16
-            color: Theme.water
-        }
-        Numeral {
-            height: parent.height
-            visible: Weather.now !== null
-            text: Weather.now ? `${Math.round(Weather.now.temperature)}°` : ""
-        }
         Label {
             height: parent.height
             text: now.date.toLocaleDateString(Theme.locale, "ddd d MMM")
@@ -124,6 +111,19 @@ PanelWindow {
             font.pixelSize: 15
             font.weight: Font.Bold
             color: Theme.coral
+        }
+        // Weather right now
+        Glyph {
+            height: parent.height
+            visible: Weather.now !== null
+            text: Weather.now ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""
+            font.pixelSize: 16
+            color: Theme.water
+        }
+        Numeral {
+            height: parent.height
+            visible: Weather.now !== null
+            text: Weather.now ? `${Math.round(Weather.now.temperature)}°` : ""
         }
     }
 
