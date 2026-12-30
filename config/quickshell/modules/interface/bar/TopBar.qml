@@ -163,12 +163,6 @@ PanelWindow {
         content: Component { AudioPanel {} }
     }
     Drop {
-        name: "system"
-        bar: bar
-        side: Qt.AlignRight
-        content: Component { SystemPanel {} }
-    }
-    Drop {
         name: "media"
         bar: bar
         side: Qt.AlignRight

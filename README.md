@@ -79,11 +79,21 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | campanella | notifiche | destro: non disturbare |
 | | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come i tre sotto |
 | | audio | volume, uscita, microfono | rotella: volume · destro: muto |
-| | sistema | CPU, RAM e profilo energetico | si colora quando la macchina è sotto sforzo |
-| | batteria (solo portatili) | carica, profilo energetico, luminosità | |
+| | batteria: percentuale e spina se è collegata (senza batteria, solo la spina) | tempo rimasto, andamento della carica, profilo energetico, luminosità, consumi di CPU, GPU, RAM, disco e rete | |
 | | spegnimento, sempre in fondo | blocca, sospendi, esci, riavvia, spegni | gli ultimi tre vanno tenuti premuti |
 
 Pallini: **verde** microfono, **arancione** fotocamera, **blu** posizione, **viola** condivisione dello schermo.
+
+Consumi: il pannello della batteria mostra solo quello che il PC comunica.
+
+- **GPU**: AMD, Intel e NVIDIA (con `nvidia-smi`, dai driver proprietari). Se la scheda dedicata dorme compare `off`, e non viene svegliata per misurarla. Nelle macchine virtuali c'è `–`.
+- **Watt**: a batteria c'è il consumo di tutto il PC. Quello della sola CPU è riservato a root per motivi di sicurezza (dalle sue variazioni si possono dedurre dati di altri programmi). Per vederlo, lo si apre al gruppo `wheel`:
+
+  ```sh
+  echo 'z /sys/devices/virtual/powercap/intel-rapl/intel-rapl:*/energy_uj 0440 root wheel -' | sudo tee /etc/tmpfiles.d/cpu-watts.conf
+  sudo systemd-tmpfiles --create /etc/tmpfiles.d/cpu-watts.conf
+  ```
+- **Andamento della batteria**: si riempie da quando installi la shell, un punto ogni due minuti, fino a 24 ore.
 
 Meteo: la città è quella del fuso orario; clicca il nome nel pannello per cambiarla.
 

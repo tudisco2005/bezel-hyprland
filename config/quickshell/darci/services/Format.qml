@@ -9,6 +9,11 @@ Singleton {
         return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
     }
 
+    // Bytes per second: 1536000 -> "1.5 MB/s"
+    function rate(bytes: real): string {
+        return bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB/s` : `${Math.round(bytes / 1e3)} kB/s`;
+    }
+
     // 62 -> "01:02", 3700 -> "1:01:40"
     function clock(seconds: real): string {
         const s = Math.max(0, Math.floor(seconds));

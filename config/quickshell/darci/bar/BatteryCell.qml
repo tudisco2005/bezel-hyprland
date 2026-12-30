@@ -4,6 +4,10 @@ import qs.darci.services
 
 // Battery drawn to scale: the fill is the real charge level
 Item {
+    id: root
+
+    property int percent: Battery.percent
+
     implicitWidth: 25
     implicitHeight: 11
 
@@ -18,7 +22,7 @@ Item {
         Rectangle {
             x: 2
             y: 2
-            width: Math.max(2, 19 * Battery.percent / 100)
+            width: Math.max(2, 19 * root.percent / 100)
             height: 7
             radius: 2
             color: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Battery.plugged ? Theme.water : Theme.text

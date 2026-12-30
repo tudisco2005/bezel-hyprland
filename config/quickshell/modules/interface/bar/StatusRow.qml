@@ -20,6 +20,7 @@ Row {
     signal requested(string name)
 
     readonly property var icons: Config.runtime.bar.modules.statusIcons
+    readonly property int batteryReadings: BatteryHistory.samples.length   // records from login on, not from the first look at the panel
 
     height: Theme.barHeight
 
@@ -157,29 +158,24 @@ Row {
             Glyph { height: parent.height; visible: Audio.micMuted; text: "󰍭"; color: Theme.faint }
         }
 
-        // Processor and memory: a quiet icon, coloured and with the number when the machine is struggling
-        PanelItem {
-            id: system
-            name: "system"
-            readonly property color level: SysInfo.critical ? Theme.coral : SysInfo.warning ? Theme.amber : Theme.text
-            Glyph { height: parent.height; text: "󰓅"; color: system.level }
-            Numeral {
-                height: parent.height
-                visible: SysInfo.warning
-                text: SysInfo.cpu > 70 ? `CPU ${SysInfo.cpu}%` : `RAM ${SysInfo.memory}%`
-                color: system.level
-            }
-        }
-
+        // Power: charge of every battery, and a plug while it is on the mains (only the plug without a battery).
+        // The panel has the power profile, the time left and what is using the power
         PanelItem {
             name: "battery"
-            visible: Battery.present
+            Glyph {
+                height: parent.height
+                visible: Battery.plugged || !Battery.present
+                text: Battery.plugIcon
+                font.pixelSize: 14
+                color: Battery.present ? Theme.water : Theme.text
+            }
+            BatteryCell { visible: Battery.present; anchors.verticalCenter: parent.verticalCenter }
             Numeral {
                 height: parent.height
-                text: Battery.percent
+                visible: Battery.present
+                text: Battery.packs.length > 1 ? Battery.packs.map(p => `${Math.round(p.percentage * 100)}%`).join(" ") : `${Battery.percent}%`
                 color: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.text
             }
-            BatteryCell { anchors.verticalCenter: parent.verticalCenter }
         }
 
         // Session, always the last one

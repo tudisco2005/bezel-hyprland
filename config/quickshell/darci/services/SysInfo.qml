@@ -20,9 +20,6 @@ Singleton {
     property list<real> cpuHistory: []
     property list<real> memoryHistory: []
 
-    readonly property bool critical: cpu > 90 || memory > 90
-    readonly property bool warning: cpu > 70 || memory > 80
-
     property real lastTotal: 0
     property real lastIdle: 0
     property string thermalZone: ""
@@ -73,8 +70,9 @@ Singleton {
 
     Process {
         running: true
-        command: ["sh", "-c", "grep -l x86_pkg_temp /sys/class/thermal/thermal_zone*/type | head -n1"]
-        stdout: StdioCollector { onStreamFinished: root.thermalZone = text.trim().replace(/type$/, "temp") }
+        // The sensor of the processor: k10temp and zenpower are AMD, coretemp is Intel
+        command: ["sh", "-c", "for h in /sys/class/hwmon/hwmon*; do case $(cat $h/name) in k10temp|zenpower|coretemp|cpu_thermal) [ -r $h/temp1_input ] && echo $h/temp1_input && exit;; esac; done; grep -l x86_pkg_temp /sys/class/thermal/thermal_zone*/type | sed 's/type$/temp/' | head -n1"]
+        stdout: StdioCollector { onStreamFinished: root.thermalZone = text.trim() }
     }
 
     FileView { id: stat; path: "/proc/stat"; blockAllReads: true }
