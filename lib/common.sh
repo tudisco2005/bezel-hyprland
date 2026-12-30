@@ -1,10 +1,10 @@
-# bezel — shared helpers for install.sh and uninstall.sh (sourced, not executed)
+# bezel-nucleus — shared helpers for install.sh and uninstall.sh (sourced, not executed)
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 CONFIG_SRC="$REPO/config"
 CONFIG_DST="${XDG_CONFIG_HOME:-$HOME/.config}"
 CACHE_DST="${XDG_CACHE_HOME:-$HOME/.cache}"
-STATE="${XDG_STATE_HOME:-$HOME/.local/state}/bezel"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/bezel-nucleus"
 MANIFEST="$STATE/manifest"        # one line per installed item: "file <rel>", "dir <rel>" or "cache <rel>"
 BACKUP="$STATE/backup"            # what was there before, same layout as ~/.config
 
@@ -31,11 +31,12 @@ ask() {
 
 # ---------- components ----------
 # paths are relative to config/ (and to ~/.config); a trailing / means "the whole folder"
-COMPONENTS=(core yazi btop lazygit starship zathura imv zed nvim)
+COMPONENTS=(core gnome undo usbtree hyprmod yazi btop lazygit starship zathura imv zed nvim)
 component_paths() {
     case $1 in
-        core)     echo "hypr/hyprland.lua hypr/bezel/ hypr/hypridle.conf hypr/hyprlock.conf hypr/scripts/
-                        quickshell/ kitty/ gtk-3.0/ gtk-4.0/ qt6ct/ Kvantum/" ;;
+        core)     echo "hypr/hyprland.lua hypr/hyprland-gui.lua hypr/bezel/ hypr/hypridle.conf hypr/hyprlock.conf hypr/scripts/
+                        quickshell/ nucleus-shell/colorschemes/ kitty/ gtk-3.0/ gtk-4.0/ qt6ct/ Kvantum/" ;;
+        gnome|undo|usbtree|hyprmod) ;;      # packages only, see install.sh
         yazi)     echo "yazi/" ;;
         btop)     echo "btop/" ;;
         lazygit)  echo "lazygit/" ;;
@@ -49,6 +50,10 @@ component_paths() {
 component_desc() {
     case $1 in
         core)     echo "Hyprland config, Quickshell shell, kitty, GTK/Qt theme" ;;
+        gnome)    echo "GNOME as a second desktop: a backup if Hyprland does not start" ;;
+        undo)     echo "undo: reverts what the last shell command did to your files (adds a line to your shell rc)" ;;
+        usbtree)  echo "usbtree: tree of the connected USB devices" ;;
+        hyprmod)  echo "HyprMod: graphical settings app for Hyprland" ;;
         yazi)     echo "yazi file manager (SUPER+E) — recommended" ;;
         btop)     echo "btop system monitor (opened from the bar)" ;;
         lazygit)  echo "lazygit colors" ;;
@@ -66,7 +71,7 @@ component_default() { case $1 in nvim) echo n ;; *) echo y ;; esac; }
 OWNED_DIRS="quickshell hypr/bezel Kvantum/default-flat yazi/flavors/default.yazi"
 
 # files the user owns after the first install: never overwritten on update
-USER_FILES="hypr/hyprland.lua"
+USER_FILES="hypr/hyprland.lua hypr/hyprland-gui.lua"
 
 manifest_has() { [ -f "$MANIFEST" ] && grep -qxF "$1" "$MANIFEST"; }
 manifest_add() { manifest_has "$1" || echo "$1" >> "$MANIFEST"; }

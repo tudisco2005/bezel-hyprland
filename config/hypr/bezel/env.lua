@@ -15,6 +15,14 @@ return function(o)
     hl.env("GTK_A11Y", "none", true)
     hl.env("NO_AT_BRIDGE", "1", true)
 
+    -- VMware: with its 3D driver every program that draws with OpenGL loses the connection to Hyprland
+    -- ("invalid arguments for wl_surface.attach"), the shell and kitty included. Drawing on the CPU works.
+    local f = io.open("/sys/class/dmi/id/sys_vendor")
+    if f then
+        if f:read("a"):find("VMware") then hl.env("LIBGL_ALWAYS_SOFTWARE", "1", true) end
+        f:close()
+    end
+
     -- editor for apps launched by Hyprland (yazi, git…): shells set it only inside terminals
     if o.editor then
         hl.env("EDITOR", o.editor)

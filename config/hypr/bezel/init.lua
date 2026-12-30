@@ -11,7 +11,7 @@ M.defaults = {
     fileManager = "kitty -1 --class yazi -e yazi",  -- terminal file manager
     browser     = nil,                              -- nil = the system default browser (xdg-settings)
     editor      = "nvim",                           -- $EDITOR for apps started by Hyprland
-    workspaces  = 5,                                -- persistent workspaces (the bar shows the same number)
+    workspaces  = 10,                               -- persistent workspaces (the bar shows the same number)
 }
 
 function M.setup(opts)

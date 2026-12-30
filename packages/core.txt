@@ -1,12 +1,15 @@
-# bezel — core packages (all from the official Arch repos)
+# bezel-nucleus — core packages (all from the official Arch repos)
 # compositor and shell
 hyprland
 quickshell
 hypridle
 hyprlock
-hyprshutdown
-hyprpwcenter
 xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+qt6-svg
+qt6-imageformats
+qt6-5compat
+qt6-wayland
 # wallpaper, clipboard, screenshots, notifications
 awww
 cliphist
@@ -16,9 +19,16 @@ imagemagick
 satty
 libnotify
 jq
+curl
+iproute2
 xdg-utils
+xdg-user-dirs
 # launcher file search
 fd
+# colours from the wallpaper, file chooser of the settings, spectrum of the media panel
+matugen
+zenity
+python-numpy
 # hardware services shown in the bar
 brightnessctl
 pipewire
@@ -27,10 +37,10 @@ wireplumber
 networkmanager
 bluez
 bluez-utils
-bluetui
 upower
 power-profiles-daemon
 pacman-contrib
+psmisc
 # terminal, fonts, cursor, GTK/Qt theming
 kitty
 ttf-jetbrains-mono-nerd
@@ -41,5 +51,3 @@ adw-gtk-theme
 papirus-icon-theme
 kvantum
 qt6ct
-qt6-svg
-qt6-imageformats

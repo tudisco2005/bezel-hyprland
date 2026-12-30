@@ -20,8 +20,14 @@ return function(o)
     bind(mainMod .. " + C", hl.dsp.exec_cmd("quickshell ipc call shell search ="), "Calculator")
     bind(mainMod .. " + V", hl.dsp.exec_cmd("quickshell ipc call shell launcher clipboard"), "Clipboard history")
     bind(mainMod .. " + N", hl.dsp.exec_cmd("quickshell ipc call shell dnd"), "Toggle do not disturb")
+    -- panels of the bar
+    bind(mainMod .. " + D", hl.dsp.exec_cmd("quickshell ipc call panel toggle time"), "Calendar and weather")
+    bind(mainMod .. " + M", hl.dsp.exec_cmd("quickshell ipc call panel toggle map"), "Map of the workspaces")
+    bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("quickshell ipc call panel toggle notifications"), "Notifications")
+    bind(mainMod .. " + A", hl.dsp.exec_cmd("quickshell ipc call sidebarLeft toggle"), "Sidebar (assistant, system, wallpapers)")
+    bind(mainMod .. " + I", hl.dsp.exec_cmd("quickshell ipc call settings open ''"), "Shell settings")
     bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"), "Lock screen")
-    bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), "Exit Hyprland")
+    bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.config/hypr/scripts/session.sh logout"), "Log out")
 
     -- Windows
     bind(mainMod .. " + Q", hl.dsp.window.close(), "Close window")
@@ -81,11 +87,12 @@ return function(o)
     bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }),  "Move window")
 
     -- persistent workspaces (shown even when empty): SUPER + [1-n] go, SUPER + SHIFT + [1-n] move window
-    -- (Quickshell: Config.persistentWorkspaces, keep them equal)
+    -- (same number as in the shell settings: Bar > Workspaces)
     for i = 1, o.workspaces do
         hl.workspace_rule({ workspace = tostring(i), persistent = true })
-        bind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = i }),       "Go to workspace")
-        bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }), "Move window to workspace")
+        local key = i % 10    -- 10 is on the 0 key
+        bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }),       "Go to workspace")
+        bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), "Move window to workspace")
     end
 
     -- Special workspace (scratchpad)

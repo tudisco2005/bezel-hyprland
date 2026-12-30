@@ -57,6 +57,15 @@ return function(o)
         size   = "1100 720",
     })
 
+    -- settings of the shell (SUPER+I) and HyprMod
+    hl.window_rule({
+        name   = "shell-settings",
+        match  = { class = "^(org\\.quickshell|io\\.github\\.bluemancz\\.hyprmod)$" },
+        float  = true,
+        center = true,
+        size   = "monitor_w*0.88 monitor_h*0.85",
+    })
+
     -- focus mode (SUPER+Z): everything else is dimmed behind the front window
     hl.window_rule({
         name       = "focus-mode",

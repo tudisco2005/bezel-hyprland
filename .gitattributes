@@ -1,0 +1,2 @@
+# always LF, on Windows too: with CRLF the scripts don't run on Linux
+* text=auto eol=lf

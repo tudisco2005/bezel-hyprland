@@ -1,172 +1,140 @@
-<div align="center">
+# bezel-nucleus
 
-# bezel
+Desktop **Hyprland + Quickshell** per Arch Linux e derivate (provato su CachyOS, Hyprland 0.57, Quickshell 0.3.2).
 
-**A Hyprland + Quickshell desktop for Arch Linux.**
+![Desktop](docs/desktop.webp)
 
-[![Release](https://img.shields.io/github/v/release/vmaltarello/bezel-hyprland?style=flat-square&logo=git&logoColor=white&color=e6b450)](https://github.com/vmaltarello/bezel-hyprland/releases)
-[![License](https://img.shields.io/github/license/vmaltarello/bezel-hyprland?style=flat-square&logo=gnu&logoColor=white&color=blue)](LICENSE)
-[![Hyprland](https://img.shields.io/badge/Hyprland-0.56%2B-58E1FF?style=flat-square&logo=hyprland&logoColor=white)](https://hyprland.org)
-[![Quickshell](https://img.shields.io/badge/Quickshell-QML-41CD52?style=flat-square&logo=qt&logoColor=white)](https://quickshell.org)
-[![Arch Linux](https://img.shields.io/badge/Arch_Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white)](https://archlinux.org)
-[![Stars](https://img.shields.io/github/stars/vmaltarello/bezel-hyprland?style=flat-square&logo=github&logoColor=white&color=yellow)](https://github.com/vmaltarello/bezel-hyprland/stargazers)
+- **Base**: [nucleus-shell](https://github.com/xZepyx/nucleus-shell) (configurazione, impostazioni, barra laterale, plugin)
+- **Stile, launcher, lock screen, scorciatoie**: bezel-hyprland v0.2.0, la versione precedente di questa repo (commit `2e1b97d`)
+- **Pannelli** (calendario/meteo, mappa dei workspace, rete, audio, media, notifiche, tempo d'uso): [darciarch](https://github.com/darciarch/darciarch-quickshell-dotfiles), con i colori di bezel
+- **Pallini privacy** nella barra: [privacy-dots](https://github.com/alvaniss/privacy-dots)
 
-A dark frame wraps the screen like a monitor bezel, a vertical bar holds everything you need,
-and one amber accent marks what matters. Every dependency comes from the official Arch repositories.
+| | |
+|---|---|
+| ![Calendario e meteo](docs/time.webp) | ![Mappa dei workspace](docs/map.webp) |
+| ![Launcher](docs/launcher.webp) | ![Lock screen](docs/lock.webp) |
 
-![bezel in action](docs/highlights.webp)
+## Installazione
 
-[▶ Full demo video (100 s, 1440p 60 fps)](docs/demo.mp4)
-
-</div>
-
-## Screenshots
-
-| | | |
-|---|---|---|
-| ![Desktop widgets](docs/screenshots/desktop.webp) | ![Launcher (`SUPER+Space`)](docs/screenshots/launcher.webp) | ![Overview (`SUPER+Tab`)](docs/screenshots/overview.webp) |
-| Desktop widgets | Launcher (`SUPER+Space`) | Overview (`SUPER+Tab`) |
-
-**[→ All screenshots](docs/SCREENSHOTS.md)** — menus, OSD, lock and login screens, screenshot tool and more.
-
-<sub>Wallpapers: "underwater" and "minimal landscape" from [D3Ext/aesthetic-wallpapers](https://github.com/D3Ext/aesthetic-wallpapers) — not included in bezel.</sub>
-
-## Features
-
-- **Screen frame** — a thin dark frame around the screen; only the window corners that touch the screen corners are rounded.
-- **Vertical bar** — workspaces with the icons of their apps, clock, tray, Wi-Fi, Bluetooth, audio, battery and session menus that grow out of the bar.
-- **Spotlight-style launcher** (`SUPER+Space`) — apps, calculator (`=`), shell commands (`>`), files and folders (`/`), web search (`?`), clipboard history, wallpapers and a searchable list of every shortcut.
-- **Overview** (`SUPER+Tab` or three fingers up) — all windows of the workspace, drag them to another workspace.
-- **Peek at the desktop** (tap `SUPER`) — desktop widgets: calendar, CPU/RAM graphs, battery, now playing, available updates.
-- **Screenshots** (`Print`) — freeze the screen, then pick an area, a window or the whole screen; optional annotation with satty.
-- **Lock and login screens** — the same design for both (the login screen is optional).
-- **Notifications, OSD, do not disturb, caffeine** — built into the shell, no extra daemons.
-- **One palette everywhere** — kitty, GTK and Qt apps, yazi, btop, lazygit, starship, zathura, imv, Zed and neovim.
-- **Light on resources** — the shell renders in software and stops refreshing what you can't see.
-
-## Requirements
-
-- Arch Linux (or an Arch-based distribution)
-- Hyprland **0.56 or newer** (bezel uses the Lua configuration)
-- A Wayland-capable GPU and about 1 GB of free disk space for the packages
-
-## Install
-
-Pick one of the two channels:
-
-### Stable release (recommended)
-
-A tagged version, tested before release. The newest one is on the [Releases](https://github.com/vmaltarello/bezel-hyprland/releases) page.
+Serve Arch Linux o una derivata già installata, con un utente che può usare `sudo` e la rete attiva.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/vmaltarello/bezel-hyprland.git bezel
-cd bezel
+git clone https://github.com/tudisco2005/bezel-hyprland.git
+cd bezel-hyprland
 ./install.sh
 ```
 
-### Latest from `main`
+Lo script chiede cosa installare, poi:
 
-The newest changes as soon as they are pushed — may be less polished.
+1. **aggiorna il sistema** e installa i pacchetti mancanti (`pacman -Syu`: su Arch installare pacchetti nuovi su un sistema non aggiornato non è supportato);
+2. salva ogni file che sostituisce in `~/.local/state/bezel-nucleus/backup/`;
+3. copia la configurazione in `~/.config`, con il layout di tastiera del sistema.
 
-```sh
-git clone https://github.com/vmaltarello/bezel-hyprland.git bezel
-cd bezel
-./install.sh
-```
-
-### What the installer does
-
-The installer asks a few questions, then:
-
-1. installs the missing packages with `pacman` (it lists them first),
-2. **saves** every config file it is about to replace into `~/.local/state/bezel/backup/`,
-3. copies the theme into `~/.config`, fills in your keyboard layout and sets the GTK theme,
-
-Then log in to a Hyprland session. Press `SUPER+H` to see every shortcut.
-
-> [!IMPORTANT]
-> **Already using Hyprland?** bezel **replaces** your configuration: your `hyprland.conf`/`hyprland.lua`,
-> Quickshell config, kitty, GTK/Qt theme and the other files of the components you choose are moved to
-> `~/.local/state/bezel/backup/` (nothing is deleted). Your monitors, keybindings and autostart apps are
-> **not** carried over: copy what you need from the backup into the new `~/.config/hypr/hyprland.lua`.
-> `./uninstall.sh` puts all of it back exactly as it was. Packages you already had are never removed.
-
-| Option | |
-|---|---|
-| `--yes` | take the default answer everywhere |
-| `--all` | install every optional component |
-| `--only yazi,btop` | choose optional components (core is always installed) |
-| `--greeter` | also replace your display manager with the bezel login screen (greetd) |
-| `--no-packages` | only install the config files |
-| `--link` | symlink the files to the repo instead of copying them (for development) |
-
-**Components:** `core` (Hyprland, the shell, kitty, GTK/Qt theme) is always installed.
-Optional: `yazi`, `btop`, `lazygit`, `starship`, `zathura`, `imv`, `zed`, `nvim` (off by default: it replaces your neovim config).
-
-## Update
-
-Run the command for the channel you installed from, inside the `bezel` folder:
-
-| Channel | Command |
-|---|---|
-| Stable release | `git fetch --tags && git checkout <new-tag> && ./install.sh` (e.g. `v0.2.0`) |
-| `main` | `git pull && ./install.sh` |
-
-To switch channel: `git checkout main` moves a release install to `main`, `git checkout <tag>` does the opposite.
-
-Theme files are replaced; `~/.config/hypr/hyprland.lua` is yours and is never overwritten.
-
-kitty doesn't reload its config by itself (that would keep an extra ~20 MB watcher process running): after an update, or after editing `kitty.conf`, press `Ctrl+Shift+F5` in kitty (or close every kitty window and start it again).
-
-## Uninstall
+Per avere tutto senza domande, come sulla macchina di prova:
 
 ```sh
-./uninstall.sh
+./install.sh --all --greeter --yes
 ```
 
-Every file bezel installed is removed and your previous configuration is put back exactly as it was,
-including GTK settings and the previous display manager. Packages are kept unless you ask
-(`./uninstall.sh --packages`); packages other programs need are never removed.
-
-## Customize
-
-- **Your settings** — `~/.config/hypr/hyprland.lua`: monitors, keyboard, default apps (`terminal`, `browser`, …) and anything else you want to add or override.
-- **Colors, fonts, sizes** — `~/.config/quickshell/config/Theme.qml`.
-- **Shell behaviour** — `~/.config/quickshell/config/Config.qml`: clock format, warning thresholds, commands opened from the bar.
-- **Wallpapers** — put your images in `~/Pictures/Wallpapers`, then pick one with `SUPER+W` (thumbnails) or `SUPER+Shift+W` (next).
-
-## Shortcuts
-
-| Keys | Action |
+| Opzione | |
 |---|---|
-| `SUPER` (tap) | Peek at the desktop |
-| `SUPER+Space` | Launcher |
-| `SUPER+Tab` | Overview |
-| `SUPER+H` | List of all shortcuts |
-| `SUPER+T` / `SUPER+E` / `SUPER+B` | Terminal / file manager / browser |
-| `SUPER+C` | Calculator |
-| `SUPER+V` | Clipboard history |
-| `SUPER+W` / `SUPER+Shift+W` | Choose / next wallpaper |
-| `Print` | Screenshot |
-| `SUPER+Q` | Close window |
-| `SUPER+Z` | Focus mode (large centered window, rest dimmed) |
-| `SUPER+F` / `SUPER+Shift+F` | Maximize / fullscreen |
-| `SUPER+S` | Scratchpad terminal |
-| `SUPER+1…5` / `SUPER+Shift+1…5` | Go to / move window to workspace |
-| `SUPER+N` | Do not disturb |
-| `SUPER+L` | Lock |
-| `SUPER+Escape` | Log out |
+| `--all` | tutti i componenti |
+| `--only gnome,undo` | solo questi (`core` c'è sempre) |
+| `--greeter` | anche la schermata di login (greetd), al posto del display manager attuale |
+| `--yes` | risposta predefinita a ogni domanda |
+| `--no-packages` | solo i file di configurazione |
+| `--link` | collegamenti alla repo invece di copie, comodo per modificarla |
 
-Touchpad: three fingers left/right switch workspace, up/down open and close the overview.
+**Componenti**: `core`, `gnome`, `undo`, `usbtree`, `hyprmod`, `yazi`, `btop`, `lazygit`, `starship`, `zathura`, `imv`, `zed`, `nvim`.
 
-## Contributing
+> `nvim` sostituisce la configurazione di neovim: con `--all` è compreso, senza opzioni la risposta predefinita è no.
 
-Bug reports, ideas and pull requests are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Alla fine riavvia, o esci e rientra scegliendo Hyprland.
 
-## Credits
+**Aggiornare**: `git pull && ./install.sh`. I tuoi `~/.config/hypr/hyprland.lua` e `hyprland-gui.lua` non vengono toccati.
+**Disinstallare**: `./uninstall.sh` rimette la configurazione di prima; con `--packages` toglie anche i pacchetti aggiunti.
 
-Built with [Hyprland](https://hypr.land) and [Quickshell](https://quickshell.org).
+## Se Hyprland non parte
 
-## License
+GNOME è installato come secondo desktop, indipendente da questa configurazione.
 
-[GPL-3.0-or-later](LICENSE). Copyright (C) 2026 Vladimir Alberto Maltarello.
+- **Dalla schermata di login**: `F2`, o le frecce accanto a `session`, per passare da `hyprland` a `gnome`.
+- **Se non parte nemmeno il login grafico** (che usa Hyprland): dopo pochi secondi compare un login testuale. `F3` sceglie il desktop.
+- **Da un terminale** (`Ctrl+Alt+F3`): `gnome-session`.
+
+Da GNOME 50 in poi esiste solo la sessione Wayland: GNOME copre i problemi di Hyprland o di questa configurazione,
+non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11, per esempio `sudo pacman -S xfce4 xorg-server xorg-xinit` e poi `startx /usr/bin/startxfce4`.
+
+## La barra
+
+| Dove | Cosa | Clic | Altro |
+|---|---|---|---|
+| Sinistra | logo | launcher | destro: barra laterale nucleus |
+| | app in primo piano | tempo d'uso per app | |
+| Centro | workspace con le icone delle app aperte | va al workspace | destro: mappa · rotella: successivo/precedente |
+| Destra | musica (se c'è) | pannello media, equalizzatore | destro: pausa |
+| | pallini privacy (se serve) | | passaci sopra: quali app |
+| | tazza | lo schermo resta acceso | |
+| | campanella | notifiche | destro: non disturbare |
+| | rete, audio, batteria/spegnimento | pannello | si aprono anche fermandoci il mouse · rotella sull'audio: volume |
+| | data e ora | calendario e meteo | |
+
+Pallini: **verde** microfono, **arancione** fotocamera, **blu** posizione, **viola** condivisione dello schermo.
+
+Meteo: la città è quella del fuso orario; clicca il nome nel pannello per cambiarla.
+
+## Scorciatoie
+
+`SUPER+H` le mostra tutte. Le principali:
+
+| Tasti | |
+|---|---|
+| `SUPER+Spazio` | launcher (`=` calcoli, `>` comandi, `/` file, `?` web) |
+| `SUPER+Tab` | panoramica delle finestre |
+| `SUPER` da solo | mostra il desktop |
+| `SUPER+1…0` / `SUPER+Shift+1…0` | vai al workspace / spostaci la finestra |
+| `SUPER+T` / `E` / `B` | terminale / file / browser |
+| `SUPER+D` / `M` / `Shift+N` | calendario e meteo / mappa dei workspace / notifiche |
+| `SUPER+A` / `I` | barra laterale nucleus / impostazioni della shell |
+| `SUPER+V` / `W` | appunti / sfondo |
+| `SUPER+Q` / `F` / `Z` | chiudi / massimizza / modalità focus |
+| `SUPER+L` / `Esc` | blocca / esci |
+| `Stamp` | screenshot |
+
+## Programmi inclusi
+
+- **undo**: annulla quello che l'ultimo comando ha fatto ai file. `rm qualcosa`, poi `undo` su una riga a parte. `undo doctor` controlla che funzioni. Non vede i comandi lanciati con `sudo`.
+- **usbtree**: albero dei dispositivi USB. `sudo usbtree` mostra anche la banda reale.
+- **HyprMod**: impostazioni grafiche di Hyprland. Scrive solo in `~/.config/hypr/hyprland-gui.lua`, che vince sul tema.
+
+Le versioni sono fissate, con sha256, in `packages/tools.txt` e `packages/hyprmod.txt`.
+
+## Personalizzare
+
+| Cosa | Dove |
+|---|---|
+| monitor, tastiera, app predefinite, tue scorciatoie | `~/.config/hypr/hyprland.lua` |
+| altezza barra, numero di workspace, icone, apertura al passaggio del mouse | `SUPER+I` → Bar |
+| colori | `SUPER+I` → Appearance: schema fisso `bezel`, o generato dallo sfondo |
+| sfondi | immagini in `~/Pictures/Wallpapers`, poi `SUPER+W` |
+| font e misure | `~/.config/quickshell/bezel/config/Theme.qml` |
+
+```
+config/hypr/                 Hyprland: aspetto, scorciatoie, regole, script
+config/quickshell/           la shell
+  config, services, modules  base nucleus; la barra è in modules/interface/bar
+  bezel/                     launcher, lock screen, panoramica, widget, screenshot
+  darci/                     pannelli che scendono dalla barra
+  greeter/                   schermata di login
+config/nucleus-shell/        schema di colori
+packages/                    elenchi dei pacchetti
+```
+
+## Macchine virtuali
+
+- **VMware**: con il suo driver 3D i programmi OpenGL perdono la connessione a Hyprland, shell compresa. `hypr/bezel/env.lua` riconosce VMware e fa disegnare alla CPU: funziona, ma le animazioni sono meno fluide che su un PC vero.
+- L'installer imposta la scala a 1 nelle macchine virtuali, dove quella automatica sbaglia.
+
+## Licenza
+
+AGPL-3.0. Provenienza e licenze di ogni parte: [`licenses/README.md`](licenses/README.md).

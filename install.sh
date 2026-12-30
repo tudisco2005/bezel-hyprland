@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bezel installer — Hyprland + Quickshell desktop theme for Arch Linux.
+# bezel-nucleus installer — Hyprland + Quickshell desktop for Arch Linux and derivatives.
 #
 #   ./install.sh                 interactive install (or update, when already installed)
 #   ./install.sh --yes           take the default answer everywhere
@@ -31,11 +31,11 @@ done
 
 # ---------- checks ----------
 [ "$(id -u)" -ne 0 ] || die "run as your normal user, not root (sudo is asked when needed)"
-command -v pacman >/dev/null || die "bezel needs Arch Linux (pacman not found)"
+command -v pacman >/dev/null || die "bezel-nucleus needs Arch Linux (pacman not found)"
 
 UPDATE=
 [ -f "$MANIFEST" ] && UPDATE=1
-printf '%sbezel%s — %s\n' "$c_amber" "$c_off" "$([ -n "$UPDATE" ] && echo "updating the installed theme" || echo "installing")"
+printf '%sbezel-nucleus%s — %s\n' "$c_amber" "$c_off" "$([ -n "$UPDATE" ] && echo "updating the installed theme" || echo "installing")"
 
 # ---------- components ----------
 step "Components"
@@ -53,7 +53,7 @@ for c in "${COMPONENTS[@]:1}"; do
     fi
 done
 if [ -z "$GREETER" ] && [ ! -f "$STATE/greeter" ]; then
-    ask "Login screen: replace your display manager with the bezel greeter (greetd)?" n && GREETER=1
+    ask "Login screen: replace your display manager with the matching greeter (greetd)?" n && GREETER=1
 fi
 [ -f "$STATE/greeter" ] && GREETER=1
 
@@ -62,6 +62,7 @@ if [ -z "$NO_PKGS" ]; then
     step "Packages"
     pkgs=$(grep -v '^\s*#' "$REPO/packages/core.txt" | xargs)
     for c in "${CHOSEN[@]}" ${GREETER:+greeter}; do
+        [ "$c" = gnome ] && pkgs+=" $(pacman -Sgq gnome | xargs)"
         pkgs+=" $(awk -v c="$c" '$1 == c { print $2 }' "$REPO/packages/extras.txt" | xargs)"
     done
     missing=$(pacman -T $pkgs || true)
@@ -70,7 +71,8 @@ if [ -z "$NO_PKGS" ]; then
     else
         info "missing: $(echo $missing)"
         if ask "Install them with pacman?" y; then
-            sudo pacman -S --needed ${ASSUME_YES:+--noconfirm} $missing
+            # -u: Arch only supports new packages on an up to date system
+            sudo pacman -Syu --needed ${ASSUME_YES:+--noconfirm} $missing
             mkdir -p "$STATE"
             for p in $missing; do grep -qx "$p" "$STATE/packages" 2>/dev/null || echo "$p" >> "$STATE/packages"; done
         else
@@ -81,7 +83,7 @@ if [ -z "$NO_PKGS" ]; then
     # Hyprland reads hyprland.lua only from 0.56 on
     hv=$(pacman -Q hyprland 2>/dev/null | awk '{print $2}')
     if [ -n "$hv" ] && [ "$(vercmp "$hv" 0.56)" -lt 0 ]; then
-        warn "Hyprland $hv is too old: bezel needs 0.56 or newer (Lua config)"
+        warn "Hyprland $hv is too old: 0.56 or newer is needed (Lua config)"
     fi
 
     # services behind the bar menus
@@ -102,6 +104,10 @@ mkdir -p "$STATE" "$BACKUP" "$CONFIG_DST"
 touch "$MANIFEST"
 for c in "${CHOSEN[@]}"; do manifest_add "component $c"; done
 
+# scale of the first hyprland.lua: a virtual screen has no physical size, so "auto" guesses wrong there
+scale=auto
+systemd-detect-virt -q --vm 2>/dev/null && scale=1
+
 # keyboard layout of the system, for the first hyprland.lua
 kb_layout=$(localectl status 2>/dev/null | awk -F': ' '/X11 Layout/ {print $2}' | cut -d, -f1)
 kb_variant=$(localectl status 2>/dev/null | awk -F': ' '/X11 Variant/ {print $2}' | cut -d, -f1)
@@ -117,8 +123,10 @@ backup() {  # move ~/.config/<rel> into the backup, once
 
 PLACEHOLDERS='@(HOME|CONFIG|SCALE|KB_LAYOUT|KB_VARIANT)@'   # only these; other @WORDS@ (e.g. wpctl's @DEFAULT_AUDIO_SINK@) are left alone
 
+[ "$scale" = auto ] && scale_lua='"auto"' || scale_lua=$scale
+
 render() {  # copy with placeholders filled in, same permissions as the source
-    sed -e "s|@HOME@|$HOME|g" -e "s|@CONFIG@|$CONFIG_DST|g" -e "s|@SCALE@|auto|g" \
+    sed -e "s|@HOME@|$HOME|g" -e "s|@CONFIG@|$CONFIG_DST|g" -e "s|\"@SCALE@\"|$scale_lua|g" \
         -e "s|@KB_LAYOUT@|${kb_layout:-us}|g" -e "s|@KB_VARIANT@|${kb_variant:-}|g" "$1" > "$2"
     chmod --reference="$1" "$2"
 }
@@ -190,6 +198,76 @@ if [[ " ${CHOSEN[*]} " == *" yazi "* ]] && command -v ya >/dev/null; then
     ya pkg install >/dev/null 2>&1 && info "yazi plugins" || warn "yazi plugins: run 'ya pkg install' later (needs network)"
 fi
 
+# ---------- programs from GitHub ----------
+fetch_tool() {  # download the file for this machine into $1, checked
+    local name=$2 sum url
+    read -r sum url < <(awk -v n="$name" -v a="$(uname -m)" '$1 == n && $2 == a { print $3, $4 }' "$REPO/packages/tools.txt") || true
+    [ -n "${url:-}" ] || { warn "$name: no build for $(uname -m)"; return 1; }
+    curl -fsSL --retry 3 -o "$1/${url##*/}" "$url" || { warn "$name: download failed"; return 1; }
+    echo "$sum  $1/${url##*/}" | sha256sum -c --quiet || { warn "$name: wrong checksum, not installed"; return 1; }
+    echo "$1/${url##*/}"
+}
+
+if [[ " ${CHOSEN[*]} " == *" undo "* && -z $NO_PKGS ]]; then
+    step "undo"
+    tmp=$(mktemp -d)
+    if [ -f /usr/share/undo/undo.bash ]; then info "already installed"
+    elif f=$(fetch_tool "$tmp" undo | tail -1) && [ -f "$f" ]; then
+        sudo pacman -U --needed ${ASSUME_YES:+--noconfirm} "$f" && echo undo >> "$STATE/packages"
+    fi
+    rm -rf "$tmp"
+    if [ -d /usr/share/undo ]; then
+        # it records changes only in shells that load its hook
+        for pair in "bash:$HOME/.bashrc" "zsh:$HOME/.zshrc" "fish:$CONFIG_DST/fish/config.fish"; do
+            sh=${pair%%:*} rc=${pair#*:}
+            [ -f "$rc" ] || { [ "$sh" = "$(basename "$SHELL")" ] && mkdir -p "$(dirname "$rc")" && touch "$rc"; } || continue
+            grep -qF "/usr/share/undo/undo.$sh" "$rc" && continue
+            echo "source /usr/share/undo/undo.$sh  # bezel-nucleus: undo hook" >> "$rc"
+            note "hook added to ${rc/#$HOME/\~}"
+        done
+        info "open a new terminal, then \`undo doctor\` checks it"
+    fi
+fi
+
+if [[ " ${CHOSEN[*]} " == *" usbtree "* && -z $NO_PKGS ]]; then
+    step "usbtree"
+    tmp=$(mktemp -d)
+    if [ -x /usr/local/bin/usbtree ]; then info "already installed"
+    elif f=$(fetch_tool "$tmp" usbtree | tail -1) && [ -f "$f" ]; then
+        tar -xzf "$f" -C "$tmp"
+        bin=$(find "$tmp" -type f -name usbtree | head -1)
+        # in /usr/local/bin, so `sudo usbtree` (real bandwidth) finds it too
+        sudo install -Dm755 "$bin" /usr/local/bin/usbtree && touch "$STATE/usbtree" && info "installed"
+    fi
+    rm -rf "$tmp"
+fi
+
+if [[ " ${CHOSEN[*]} " == *" hyprmod "* && -z $NO_PKGS ]]; then
+    step "HyprMod"
+    # own Python environment in ~/.local/share/hyprmod (GTK bindings from the system), pinned versions;
+    # made again at every run, so running the installer after a Python upgrade repairs it
+    env=${XDG_DATA_HOME:-$HOME/.local/share}/hyprmod-env
+    rm -rf "$env"
+    if python3 -m venv --system-site-packages "$env" && "$env/bin/pip" -q --disable-pip-version-check install -r "$REPO/packages/hyprmod.txt"; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sfn "$env/bin/hyprmod" "$HOME/.local/bin/hyprmod"
+        PATH="$HOME/.local/bin:$PATH" hyprmod --install >/dev/null 2>&1 || warn "HyprMod: menu entry not created"
+        touch "$STATE/hyprmod"; info "installed"
+    else
+        rm -rf "$env"; warn "HyprMod: installation failed"
+    fi
+fi
+
+# ---------- first wallpaper ----------
+# desktop, lock screen and login screen need at least one picture
+walls=$HOME/Pictures/Wallpapers
+if [ -z "$(find -L "$walls" -maxdepth 1 -type f 2>/dev/null | head -1)" ]; then
+    mkdir -p "$walls"
+    cp "$CONFIG_SRC/quickshell/defaults/default.jpg" "$walls/nucleus.webp"
+    for f in /usr/share/wallpapers/cachyos-wallpapers/*.{png,jpg,webp}; do [ -f "$f" ] && ln -s "$f" "$walls/"; done
+    info "first wallpapers in ~/Pictures/Wallpapers"
+fi
+
 # ---------- GTK settings (GNOME/libadwaita apps read them from dconf) ----------
 if command -v gsettings >/dev/null; then
     step "GTK settings"
@@ -211,14 +289,16 @@ fi
 if [ -n "$GREETER" ]; then
     step "Login screen (greetd)"
     if [ ! -f "$STATE/greeter" ]; then
-        # display manager enabled before bezel ("none" = console login)
+        # display manager enabled before ("none" = console login)
         prev=none
         dm=/etc/systemd/system/display-manager.service
         [ -L "$dm" ] && prev=$(basename "$(readlink -f "$dm")")
         echo "$prev" > "$STATE/greeter"
         [ -f /etc/greetd/config.toml ] && cp /etc/greetd/config.toml "$STATE/greetd-config.toml"
+        [ -d /etc/quickshell-greeter ] && cp -r /etc/quickshell-greeter "$STATE/greeter-files"
     fi
-    "$CONFIG_SRC/quickshell/greeter/install.sh" >/dev/null
+    [ "$scale" = auto ] || export GREETER_SCALE=$scale
+    KB_LAYOUT=${kb_layout:-us} "$CONFIG_SRC/quickshell/greeter/install.sh" >/dev/null
     sudo install -m 644 "$CONFIG_SRC/quickshell/greeter/greetd.toml" /etc/greetd/config.toml
     sudo systemctl enable -f greetd.service >/dev/null 2>&1
     info "greetd enabled (previous display manager: $(cat "$STATE/greeter"))"
@@ -233,6 +313,6 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
         hyprctl dispatch 'hl.dsp.exec_cmd("quickshell")' >/dev/null 2>&1 || (setsid quickshell >/dev/null 2>&1 &)
     fi
 else
-    info "Log in to a Hyprland session to start using bezel."
+    info "Log in to a Hyprland session to start using it."
 fi
 info "SUPER+H lists every shortcut. Uninstall: ./uninstall.sh"

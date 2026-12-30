@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bezel uninstaller — removes every file the installer put in place and restores what was there before.
+# bezel-nucleus uninstaller — removes every file the installer put in place and restores what was there before.
 #
 #   ./uninstall.sh            interactive
 #   ./uninstall.sh --yes      default answers (packages are kept unless --packages is given)
@@ -19,10 +19,10 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$(id -u)" -ne 0 ] || die "run as your normal user, not root"
-[ -f "$MANIFEST" ] || die "bezel is not installed (no $MANIFEST)"
+[ -f "$MANIFEST" ] || die "bezel-nucleus is not installed (no $MANIFEST)"
 
-printf '%sbezel%s — uninstalling\n' "$c_amber" "$c_off"
-ask "Remove the bezel theme and restore your previous configuration?" y || exit 0
+printf '%sbezel-nucleus%s — uninstalling\n' "$c_amber" "$c_off"
+ask "Remove the theme and restore your previous configuration?" y || exit 0
 
 restore() {  # put the backed up ~/.config/<rel> back, if there is one
     local rel=$1
@@ -84,13 +84,31 @@ if [ -f "$STATE/greeter" ]; then
     if [ -f "$STATE/greetd-config.toml" ]; then
         sudo install -m 644 "$STATE/greetd-config.toml" /etc/greetd/config.toml
     fi
-    sudo rm -rf /etc/quickshell-greeter /var/lib/quickshell-greeter
+    sudo rm -rf /etc/quickshell-greeter
+    if [ -d "$STATE/greeter-files" ]; then      # there was one before (plain bezel): put it back
+        sudo cp -r "$STATE/greeter-files" /etc/quickshell-greeter
+        sudo chown -R root:root /etc/quickshell-greeter
+    else
+        sudo rm -rf /var/lib/quickshell-greeter
+    fi
     if [ "$prev" = none ]; then
         sudo systemctl disable greetd.service >/dev/null 2>&1 || true
-        info "greetd disabled: login from the console, as before bezel"
+        info "greetd disabled: login from the console, as before"
     elif [ "$prev" != greetd.service ]; then
         sudo systemctl enable -f "$prev" >/dev/null 2>&1 && info "display manager back to $prev"
     fi
+fi
+
+# ---------- programs from GitHub ----------
+for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$CONFIG_DST/fish/config.fish"; do
+    [ -f "$rc" ] && sed -i '/# bezel-nucleus: undo hook$/d' "$rc"
+done
+[ -f "$STATE/usbtree" ] && sudo rm -f /usr/local/bin/usbtree && info "usbtree removed"
+
+if [ -f "$STATE/hyprmod" ]; then
+    "$HOME/.local/bin/hyprmod" --uninstall >/dev/null 2>&1 || true
+    rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/hyprmod-env" "$HOME/.local/bin/hyprmod"
+    info "HyprMod removed"
 fi
 
 # ---------- services and packages ----------
@@ -101,7 +119,7 @@ if [ -f "$STATE/packages" ]; then
     pkgs=$(pacman -Qq $(cat "$STATE/packages") 2>/dev/null | xargs || true)
     if [ -n "$pkgs" ]; then
         step "Packages"
-        info "installed by bezel: $pkgs"
+        info "installed by this installer: $pkgs"
         if [ -n "$RM_PKGS" ] || { [ -z "$ASSUME_YES" ] && ask "Remove them? (packages other programs need are kept)" n; }; then
             # one by one, two passes: a package still needed by another program is kept
             for _ in 1 2; do
@@ -118,6 +136,6 @@ fi
 
 # ---------- state ----------
 rm -rf "$STATE"
-rmdir -p "$(dirname "$STATE")" 2>/dev/null || true     # ~/.local/state, if bezel left it empty
+rmdir -p "$(dirname "$STATE")" 2>/dev/null || true     # ~/.local/state, if left empty
 step "Done"
-info "bezel removed. Log out and back in (or restart Hyprland) to finish."
+info "Removed. Log out and back in (or restart Hyprland) to finish."

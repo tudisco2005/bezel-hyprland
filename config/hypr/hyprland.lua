@@ -27,4 +27,7 @@ hl.config({
     },
 })
 
+-- HyprMod managed settings (hyprland-gui.lua: what you change in HyprMod ends up there)
+require("hyprland-gui")
+
 -- Your own binds, rules and settings go below.

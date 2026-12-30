@@ -41,10 +41,13 @@ case "$1" in
         ;;
     blur) make_blur "$(readlink -f "$link")" ;;
     init)
-        # awww-daemon restores the last wallpaper by itself; only act on a first login
-        [ -e "$link" ] && exit 0
-        first=$(head -1 <<<"$walls"); [ -n "$first" ] || exit 0
         for _ in $(seq 25); do awww query >/dev/null 2>&1 && break; sleep 0.2; done
+        # awww-daemon restores the last wallpaper by itself: only act on a first login, or when the picture is gone
+        if [ -e "$link" ]; then
+            sleep 1; awww query 2>/dev/null | grep -q "image:" || set_wall "$(readlink -f "$link")"
+            exit 0
+        fi
+        first=$(head -1 <<<"$walls"); [ -n "$first" ] || exit 0
         set_wall "$first"
         ;;
     *)  [ -f "$1" ] && set_wall "$1" ;;

@@ -1,0 +1,7 @@
+# Programs that are not in the Arch repos: downloaded from their GitHub release and checked against this sha256.
+# To update one: change version, url and sha256 (the project publishes it as checksums.txt next to the files).
+# name     arch     sha256  url
+undo     x86_64   cc3b5ae102ffe7f3b7999ea6a52f286d35f4419f13386997215d55d90cce086f  https://github.com/edaywalid/undo/releases/download/v0.3.0/undo_0.3.0_linux_amd64.pkg.tar.zst
+undo     aarch64  d81e36e46799c8604191de0a22f626a010957f88f1d5576aa98c49fdda6cdedd  https://github.com/edaywalid/undo/releases/download/v0.3.0/undo_0.3.0_linux_arm64.pkg.tar.zst
+usbtree  x86_64   ddc9b499232a2e4b95f9d8d29877d65fe54c9212edb43e436be8031a4f79ec92  https://github.com/gnomeria/usbtree/releases/download/v0.1.4/usbtree_0.1.4_linux-amd64.tar.gz
+usbtree  aarch64  441f7c994f7a9384f795936e52bc8e82b97827808aa462963e4a913142a7549b  https://github.com/gnomeria/usbtree/releases/download/v0.1.4/usbtree_0.1.4_linux-arm64.tar.gz

@@ -1,10 +1,10 @@
 -- Minimal Hyprland for the login screen ("greeter" user), started by greetd:
---   command = "start-hyprland -- -c /etc/quickshell-greeter/hyprland.lua"
+--   command = "/etc/quickshell-greeter/start.sh"
 hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
-    scale    = 1.5,
+    scale    = 1.5,    -- GREETER_SCALE
 })
 
 hl.env("XCURSOR_THEME", "capitaine-cursors-light")
@@ -16,7 +16,7 @@ hl.env("XDG_DATA_HOME", "/tmp/quickshell-greeter")
 
 hl.config({
     input = {
-        kb_layout          = "it",
+        kb_layout          = "@KB_LAYOUT@",
         numlock_by_default = true,
     },
     misc = {

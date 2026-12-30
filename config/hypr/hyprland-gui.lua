@@ -1,0 +1,1 @@
+-- Written by HyprMod (graphical settings for Hyprland). Loaded at the end of hyprland.lua, so it wins over the theme.

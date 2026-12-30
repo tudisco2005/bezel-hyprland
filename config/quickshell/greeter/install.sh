@@ -13,12 +13,15 @@ bg=${GREETER_BG:-$HOME/.cache/wallpaper/lock.jpg}
 run() { if [ -w "$(dirname "$dst")" ]; then "$@"; else sudo "$@"; fi; }
 
 tmp=$(mktemp -d)
-mkdir -p "$tmp"/{config,components,services,modules/lock}
-cp "$src"/greeter/{shell.qml,hyprland.lua} "$tmp"/
-cp "$src"/config/*.qml "$tmp"/config/
-cp "$src"/components/*.qml "$tmp"/components/
-cp "$src"/services/{Time,Battery,Media}.qml "$tmp"/services/
-cp "$src"/modules/lock/LockView.qml "$tmp"/modules/lock/
+b=$tmp/bezel
+mkdir -p "$b"/{config,components,services,modules/lock}
+cp "$src"/greeter/{shell.qml,hyprland.lua,start.sh} "$tmp"/
+cp "$src"/bezel/config/{Config,Theme}.qml "$src"/greeter/Base.qml "$b"/config/
+cp "$src"/bezel/components/*.qml "$b"/components/
+cp "$src"/bezel/services/{Time,Battery,Media}.qml "$b"/services/
+cp "$src"/bezel/modules/lock/LockView.qml "$b"/modules/lock/
+sed -i -E "s/scale +=.*GREETER_SCALE/scale    = ${GREETER_SCALE:-1.5},/; s/@KB_LAYOUT@/${KB_LAYOUT:-us}/" "$tmp"/hyprland.lua
+chmod +x "$tmp"/start.sh
 chmod -R a+rX "$tmp"
 
 run rm -rf "$dst"

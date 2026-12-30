@@ -1,9 +1,9 @@
-# greetd — login screen: the Quickshell greeter inside a minimal Hyprland.
+# greetd — login screen: the Quickshell greeter inside a minimal Hyprland (start.sh falls back to a text login).
 # Install: sudo cp greetd.toml /etc/greetd/config.toml (after running install.sh)
 # No autologin: a password is required at boot.
 [terminal]
 vt = 1
 
 [default_session]
-command = "start-hyprland -- -c /etc/quickshell-greeter/hyprland.lua"
+command = "/etc/quickshell-greeter/start.sh"
 user = "greeter"

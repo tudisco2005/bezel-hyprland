@@ -1,0 +1,7 @@
+# HyprMod (https://github.com/BlueManCZ/hyprmod) and the libraries of the same author, pinned
+hyprland-config==0.9.22
+hyprland-schema==0.8.2
+hyprland-state==0.4.9
+hyprland-monitors==0.10.0
+hyprland-socket==0.12.2
+hyprmod @ https://github.com/BlueManCZ/hyprmod/archive/refs/tags/v0.7.0.tar.gz#sha256=4ad7fc7ceeb44a5374d83381f7e483c7d35ca029b2f514d7f3226d3947ed8f4f
