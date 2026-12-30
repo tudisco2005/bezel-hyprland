@@ -71,7 +71,8 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 |---|---|---|---|
 | Sinistra | logo | launcher | destro: barra laterale nucleus |
 | | app in primo piano | tempo d'uso per app | |
-| Centro | workspace con le icone delle app aperte | va al workspace | destro: mappa · rotella: successivo/precedente |
+| | workspace con le icone delle app aperte | va al workspace | destro: mappa · rotella: successivo/precedente |
+| Centro | meteo attuale, data e ora | calendario e previsioni | |
 | Destra | musica (se c'è) | pannello media, equalizzatore | destro: pausa |
 | | pallini privacy (se serve) | | passaci sopra: quali app |
 | | tazza | lo schermo resta acceso | |
@@ -80,8 +81,6 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | audio | volume, uscita, microfono | rotella: volume · destro: muto |
 | | sistema | CPU, RAM e profilo energetico | si colora quando la macchina è sotto sforzo |
 | | batteria (solo portatili) | carica, profilo energetico, luminosità | |
-| | meteo attuale | previsioni | |
-| | data e ora | calendario e meteo | |
 | | spegnimento, sempre in fondo | blocca, sospendi, esci, riavvia, spegni | gli ultimi tre vanno tenuti premuti |
 
 Pallini: **verde** microfono, **arancione** fotocamera, **blu** posizione, **viola** condivisione dello schermo.

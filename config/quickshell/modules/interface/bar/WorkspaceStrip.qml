@@ -10,7 +10,14 @@ Item {
     id: root
 
     property int activeId: 1
-    property bool compact: false    // narrow screen: only the current workspace and the ones with windows
+    property bool compact: false    // no room for all: only the current workspace and the ones with windows
+    // width with every workspace shown, also while compact
+    readonly property real fullWidth: {
+        let sum = 6;
+        for (let i = 0; i < repeater.count; i++)
+            sum += repeater.itemAt(i)?.width ?? 0;
+        return sum;
+    }
     property bool open: false
     signal mapRequested
 

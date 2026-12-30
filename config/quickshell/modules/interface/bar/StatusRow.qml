@@ -182,43 +182,6 @@ Row {
             BatteryCell { anchors.verticalCenter: parent.verticalCenter }
         }
 
-        // Weather right now, opens the forecast (same panel as the clock)
-        PanelItem {
-            name: "time"
-            peek: false
-            open: false     // the clock next to it lights up
-            visible: Weather.now !== null
-            spacing: 5
-            Glyph {
-                height: parent.height
-                text: Weather.now ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""
-                font.pixelSize: 16
-                color: Theme.water
-            }
-            Numeral { height: parent.height; text: Weather.now ? `${Math.round(Weather.now.temperature)}°` : "" }
-        }
-
-        // Date and time, opens calendar and weather
-        PanelItem {
-            name: "time"
-            peek: false
-            spacing: 8
-            SystemClock { id: clock; precision: SystemClock.Minutes }
-            Label {
-                height: parent.height
-                text: clock.date.toLocaleDateString(Theme.locale, "ddd d")
-                font.capitalization: Font.Capitalize
-                color: Theme.dim
-            }
-            Numeral {
-                height: parent.height
-                text: Qt.formatDateTime(clock.date, "HH:mm")
-                font.pixelSize: 14
-                font.weight: Font.Bold
-                color: Theme.coral
-            }
-        }
-
         // Session, always the last one
         PanelItem {
             name: "power"

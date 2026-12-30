@@ -9,8 +9,8 @@ import qs.darci.common
 import qs.darci.panels
 import qs.darci.services
 
-// The bar at the top. Left: launcher and the app in front. Middle: workspaces with the icons of their apps.
-// Right: what is playing, tray, status icons, weather, date and time, session at the very end.
+// The bar at the top. Left: launcher, the app in front, workspaces with the icons of their apps. Middle: weather, date and time.
+// Right: what is playing, tray, status icons, session at the very end.
 // Everything else hangs down from it as a panel (darci/panels), joined to bar and frame.
 PanelWindow {
     id: bar
@@ -67,22 +67,64 @@ PanelWindow {
             Glyph { height: parent.height; text: "󰣇"; font.pixelSize: 17; color: Theme.coral }
         }
 
-        ActiveWindow {
-            empty: bar.emptyWorkspace
-            maxWidth: Math.max(60, Math.min(360, strip.x - left.x - x - 16))
-            open: bar.panel === "usage"
-            onClicked: bar.toggle("usage")
+        // The app in front, in a slot that is always as wide: names of different length would push the
+        // workspaces around at every change of window
+        Item {
+            width: bar.width < 1400 ? 120 : 160
+            height: parent.height
+            ActiveWindow {
+                empty: bar.emptyWorkspace
+                maxWidth: parent.width
+                open: bar.panel === "usage"
+                onClicked: bar.toggle("usage")
+            }
+        }
+
+        WorkspaceStrip {
+            id: strip
+            activeId: bar.workspace?.id ?? 1
+            compact: left.x + x + fullWidth > clock.x - 12
+            open: bar.panel === "map"
+            onMapRequested: bar.toggle("map")
         }
     }
 
-    // In the middle of the screen, whatever is on its sides
-    WorkspaceStrip {
-        id: strip
+    // Weather, date and time in the middle of the screen, whatever is on the sides. Opens calendar and weather
+    BarItem {
+        id: clock
         anchors.horizontalCenter: parent.horizontalCenter
-        activeId: bar.workspace?.id ?? 1
-        compact: bar.width < 1100
-        open: bar.panel === "map"
-        onMapRequested: bar.toggle("map")
+        padding: 10
+        spacing: 9
+        open: bar.panel === "time"
+        onClicked: bar.toggle("time")
+
+        SystemClock { id: now; precision: SystemClock.Minutes }
+        // Weather right now
+        Glyph {
+            height: parent.height
+            visible: Weather.now !== null
+            text: Weather.now ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""
+            font.pixelSize: 16
+            color: Theme.water
+        }
+        Numeral {
+            height: parent.height
+            visible: Weather.now !== null
+            text: Weather.now ? `${Math.round(Weather.now.temperature)}°` : ""
+        }
+        Label {
+            height: parent.height
+            text: now.date.toLocaleDateString(Theme.locale, "ddd d MMM")
+            font.capitalization: Font.Capitalize
+            color: Theme.dim
+        }
+        Numeral {
+            height: parent.height
+            text: Qt.formatDateTime(now.date, "HH:mm")
+            font.pixelSize: 15
+            font.weight: Font.Bold
+            color: Theme.coral
+        }
     }
 
     StatusRow {
@@ -91,7 +133,7 @@ PanelWindow {
         anchors.rightMargin: Theme.frame
         bar: bar
         panel: bar.panel
-        room: bar.width - strip.x - strip.width - 30
+        room: bar.width - clock.x - clock.width - 30
         onRequested: name => bar.toggle(name)
     }
 
@@ -104,12 +146,12 @@ PanelWindow {
     Drop {
         name: "map"
         bar: bar
+        side: Qt.AlignLeft
         content: Component { MapPanel { activeId: bar.workspace?.id ?? 1; monitor: Hyprland.monitorFor(bar.screen) } }
     }
     Drop {
         name: "time"
         bar: bar
-        side: Qt.AlignRight
         content: Component { TimePanel {} }
     }
     Drop {
