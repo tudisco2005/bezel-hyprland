@@ -132,20 +132,27 @@ render() {  # copy with placeholders filled in, same permissions as the source
     chmod --reference="$1" "$2"
 }
 
+# Hyprland and the shell read their files again as soon as they change: each one is replaced in a single step
+# and only if it is different, so that a running session never finds one missing or half written
 install_file() {
-    local rel=$1 src="$CONFIG_SRC/$1" dst="$CONFIG_DST/$1"
+    local rel=$1 src="$CONFIG_SRC/$1" dst="$CONFIG_DST/$1" new="$CONFIG_DST/$1.bezel-new"
     if [[ " $USER_FILES " == *" $rel "* ]] && manifest_has "file $rel" && [ -e "$dst" ]; then
         note "kept your $rel"; return
     fi
     manifest_has "file $rel" || backup "$rel"
     mkdir -p "$(dirname "$dst")"
-    rm -f "$dst"
+    rm -f "$new"
     if grep -qE "$PLACEHOLDERS" "$src" 2>/dev/null; then
-        render "$src" "$dst"                  # templates are always real files
+        render "$src" "$new"                  # templates are always real files
     elif [ -n "$LINK" ]; then
-        ln -s "$src" "$dst"
+        ln -s "$src" "$new"
     else
-        cp "$src" "$dst"
+        cp "$src" "$new"
+    fi
+    if [ ! -L "$new" ] && [ ! -L "$dst" ] && cmp -s "$new" "$dst"; then
+        chmod --reference="$new" "$dst"; rm -f "$new"
+    else
+        mv -fT "$new" "$dst"
     fi
     manifest_add "file $rel"
 }
@@ -154,19 +161,23 @@ for c in "${CHOSEN[@]}"; do
     for rel in $(component_paths "$c"); do
         rel=${rel%/}
         linked=()
-        # folders owned by the theme: the old one goes to the backup whole, ours is rebuilt on update
+        owned=()
+        # folders owned by the theme: the old one goes to the backup whole, ours is updated in place
         for d in $OWNED_DIRS; do
             [[ $d == "$rel" || $d == "$rel"/* ]] || continue
-            if manifest_has "dir $d"; then rm -rf "${CONFIG_DST:?}/$d"
-            else backup "$d"; manifest_add "dir $d"; fi
+            if ! manifest_has "dir $d"; then backup "$d"; manifest_add "dir $d"
+            elif [ -L "$CONFIG_DST/$d" ]; then rm -f "$CONFIG_DST/$d"; fi     # from an earlier --link
             # --link: the whole folder is one symlink, so files added to the repo show up without reinstalling
             # (not when it holds templates: those must be real files)
             if [ -n "$LINK" ] && ! grep -rqE "$PLACEHOLDERS" "$CONFIG_SRC/$d"; then
                 mkdir -p "$(dirname "$CONFIG_DST/$d")"
+                rm -rf "${CONFIG_DST:?}/$d"
                 ln -s "$CONFIG_SRC/$d" "$CONFIG_DST/$d"
                 grep -vF "file $d/" "$MANIFEST" > "$MANIFEST.tmp" || true   # its files are not tracked one by one
                 mv "$MANIFEST.tmp" "$MANIFEST"
                 linked+=("$d")
+            else
+                owned+=("$d")
             fi
         done
         if [ -d "$CONFIG_SRC/$rel" ]; then
@@ -178,6 +189,13 @@ for c in "${CHOSEN[@]}"; do
         else
             install_file "$rel"
         fi
+        # what an earlier version had and this one has not
+        for d in "${owned[@]}"; do
+            while IFS= read -r f; do
+                [ -e "$CONFIG_SRC/$d/$f" ] || rm -f "$CONFIG_DST/$d/$f"
+            done < <(find "$CONFIG_DST/$d" ! -type d -printf '%P\n' 2>/dev/null)
+            find "$CONFIG_DST/$d" -mindepth 1 -type d -empty -delete 2>/dev/null || true
+        done
     done
     info "$c"
 done
@@ -349,9 +367,14 @@ fi
 
 # ---------- done ----------
 step "Done"
+find_hyprland
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     hyprctl reload >/dev/null 2>&1 && info "Hyprland reloaded"
-    if ask "Restart the shell now?" y; then
+    errors=$(hyprctl configerrors 2>/dev/null | grep -v '^\s*$' || true)
+    [ -z "$errors" ] || warn "Hyprland reports: $errors"
+    if hyprctl locked -j 2>/dev/null | grep -q '"locked": true'; then
+        info "The screen is locked: the shell is also the lock screen, so restart it later (log out and in)"
+    elif ask "Restart the shell now?" y; then
         pkill -x quickshell 2>/dev/null || true
         hyprctl dispatch 'hl.dsp.exec_cmd("quickshell")' >/dev/null 2>&1 || (setsid quickshell >/dev/null 2>&1 &)
     fi

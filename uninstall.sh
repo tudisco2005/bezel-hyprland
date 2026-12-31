@@ -147,6 +147,10 @@ if [ -f "$STATE/packages" ]; then
     fi
 fi
 
+# a running Hyprland goes back to the previous configuration at once
+find_hyprland
+[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || hyprctl reload >/dev/null 2>&1 || true
+
 # ---------- state ----------
 rm -rf "$STATE"
 rmdir -p "$(dirname "$STATE")" 2>/dev/null || true     # ~/.local/state, if left empty

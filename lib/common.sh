@@ -34,7 +34,7 @@ ask() {
 COMPONENTS=(core nettraffic acer gnome undo usbtree hyprmod yazi btop lazygit starship zathura imv zed nvim)
 component_paths() {
     case $1 in
-        core)     echo "hypr/hyprland.lua hypr/hyprland-gui.lua hypr/bezel/ hypr/hypridle.conf hypr/hyprlock.conf hypr/scripts/
+        core)     echo "hypr/bezel/ hypr/scripts/ hypr/hyprland-gui.lua hypr/hyprland.lua hypr/hypridle.conf hypr/hyprlock.conf
                         quickshell/ nucleus-shell/colorschemes/ kitty/ gtk-3.0/ gtk-4.0/ qt6ct/ Kvantum/" ;;
         nettraffic|acer|gnome|undo|usbtree|hyprmod) ;;      # nothing in ~/.config, see install.sh
         yazi)     echo "yazi/" ;;
@@ -85,6 +85,13 @@ acer_model() {
 # Models whose owners report profiles, sensors and fan speed working through these firmware calls
 # (github.com/adityaruplaha/acer-wmi-linuwu, github.com/tiago-xavier-braga/NitroFan)
 acer_known() { [[ $(acer_model) =~ ^Nitro\ (AN517-54|AN517-41|AN515-57|AN515-46|AN515-58)$ ]]; }
+
+# the Hyprland of this user, also when the script is run from somewhere else (ssh, another terminal)
+find_hyprland() {
+    [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && pgrep -xu "$(id -u)" Hyprland >/dev/null || return 0
+    export HYPRLAND_INSTANCE_SIGNATURE
+    HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr" 2>/dev/null | head -1)
+}
 
 # ---------- system services ----------
 # install_socket <name>: system/<name>.socket and its service, that only this user can talk to
