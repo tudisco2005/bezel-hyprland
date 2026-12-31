@@ -65,7 +65,7 @@ for d in $(printf '%s\n' "${dirs[@]}" | sort -u | awk '{ print length, $0 }' | s
     done
 done
 # data the theme writes while running (launcher usage, current wallpaper link, blurred lock copy, nvim plugin lock)
-rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/launches.json" "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/launches.json" "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper" "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper-live"
 rm -rf "$CACHE_DST/wallpaper"
 grep -qx "component nvim" "$MANIFEST" && ! grep -qx "keep nvim/nvim-pack-lock.json" "$MANIFEST" && rm -f "$CONFIG_DST/nvim/nvim-pack-lock.json"
 rmdir "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell" "$CONFIG_DST/nvim" 2>/dev/null || true

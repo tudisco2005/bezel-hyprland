@@ -154,6 +154,13 @@ ColumnLayout {
         onMoved: value => Brightness.set(value)
         onStepped: direction => Brightness.step(direction)
     }
+    Label {
+        visible: Brightness.device === ""
+        Layout.topMargin: 10
+        text: "󰃠  This screen has no adjustable brightness"
+        color: Theme.dim
+        font.pixelSize: 12
+    }
 
     // ---- What is using it
     component Load: Column {

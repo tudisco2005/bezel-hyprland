@@ -14,7 +14,7 @@ ColumnLayout {
         Layout.preferredWidth: root.contentWidth
         icon: Audio.icon
         percent: Audio.percent
-        off: Audio.muted
+        off: Audio.silent
         onIconClicked: Audio.toggleMute()
         onMoved: value => Audio.setVolume(value, 1)
         onStepped: direction => Audio.step(direction)

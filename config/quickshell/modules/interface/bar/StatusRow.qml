@@ -162,7 +162,7 @@ Row {
             name: "audio"
             onRightClicked: Audio.toggleMute()
             onScrolled: direction => Audio.step(direction)
-            Glyph { height: parent.height; text: Audio.icon; color: Audio.muted ? Theme.faint : Theme.text }
+            Glyph { height: parent.height; text: Audio.icon; color: Audio.silent ? Theme.faint : Theme.text }
             Glyph { height: parent.height; visible: Audio.micMuted; text: "󰍭"; color: Theme.faint }
         }
 

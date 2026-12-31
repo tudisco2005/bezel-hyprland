@@ -8,6 +8,7 @@ import Quickshell.Widgets
 import qs.bezel.config
 import qs.bezel.services
 import qs.bezel.components
+import qs.darci.services as DarciServices
 
 Item {
     id: root
@@ -197,10 +198,18 @@ Item {
                         border.width: cellW.sel ? 2 : 0; border.color: Theme.m.primary
                         Image {
                             anchors { fill: parent; margins: cellW.sel ? 4 : 0 }
-                            source: win.walls ? win.walls.get(cellW.modelData, "fileUrl") : ""
+                            source: win.walls ? DarciServices.LiveWallpaper.preview(String(win.walls.get(cellW.modelData, "fileUrl"))) : ""
                             sourceSize.width: 260; sourceSize.height: 160
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
+                        }
+                        // it moves
+                        Rectangle {
+                            visible: DarciServices.LiveWallpaper.isVideo(win.walls?.get(cellW.modelData, "fileName") ?? "")
+                            anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
+                            width: 22; height: 22; radius: 11
+                            color: Qt.rgba(0, 0, 0, 0.65)
+                            Text { anchors.centerIn: parent; text: "󰐊"; font.family: Theme.font.icons; font.pixelSize: 13; color: Theme.m.primary }
                         }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.activate(cellW.modelData, false) }
                     }

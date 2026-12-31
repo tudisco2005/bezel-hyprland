@@ -20,6 +20,7 @@ import Quickshell.Io
 import qs.bezel.config
 import qs.bezel.services
 import qs.bezel.components
+import qs.darci.services as DarciServices
 
 PanelWindow {
     id: win
@@ -219,10 +220,13 @@ PanelWindow {
     FolderListModel {
         id: wallsModel
         folder: "file://" + Quickshell.env("HOME") + "/Pictures/Wallpapers"
-        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
+        nameFilters: DarciServices.LiveWallpaper.nameFilters
+        caseSensitive: false
         showDirs: false
         sortField: FolderListModel.Name
     }
+    readonly property bool choosingWall: open && kind === "wallpapers"
+    onChoosingWallChanged: if (choosingWall) DarciServices.LiveWallpaper.prepare()
     // wallpapers filtered by name
     readonly property var wallIdx: {
         const q = query.trim().toLowerCase(), out = [];

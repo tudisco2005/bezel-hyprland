@@ -83,8 +83,8 @@ ShellRoot {
     // The rest of bezel: desktop widgets, overview, peek, screenshots, admin password
     BezelDesktop { }
 
-    // Screen time and equalizer have to run from the start
-    readonly property var running: [Darci.Usage, Darci.Equalizer, Darci.Notifications]
+    // Screen time, equalizer, animated wallpaper have to run from the start
+    readonly property var running: [Darci.Usage, Darci.Equalizer, Darci.Notifications, Darci.LiveWallpaper]
 
     // quickshell ipc call panel toggle time|usage|map|audio|system|battery|media|network|power|notifications
     IpcHandler {

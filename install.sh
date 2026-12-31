@@ -329,6 +329,11 @@ if [ -z "$(find -L "$walls" -maxdepth 1 -type f 2>/dev/null | head -1)" ]; then
     for f in /usr/share/wallpapers/cachyos-wallpapers/*.{png,jpg,webp}; do [ -f "$f" ] && ln -s "$f" "$walls/"; done
     info "first wallpapers in ~/Pictures/Wallpapers"
 fi
+# an animated one to try, once: deleted, it does not come back
+if [ ! -f "$STATE/live-sample" ]; then
+    [ -e "$walls/aurora.mp4" ] || cp "$CONFIG_SRC/quickshell/defaults/aurora.mp4" "$walls/"
+    touch "$STATE/live-sample"
+fi
 
 # ---------- GTK settings (GNOME/libadwaita apps read them from dconf) ----------
 if command -v gsettings >/dev/null; then

@@ -88,7 +88,7 @@ ContentMenu {
                     spacing: Metrics.spacing(16)
 
                     MaterialSymbol {
-                        icon: Volume.defaultSink.audio.muted ? "volume_off"
+                        icon: Volume.defaultSink.audio.muted || Volume.defaultSink.audio.volume < 0.005 ? "volume_off"
                               : Volume.defaultSink.audio.volume < 0.33 ? "volume_mute"
                               : Volume.defaultSink.audio.volume < 0.66 ? "volume_down"
                               : "volume_up"

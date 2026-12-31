@@ -39,6 +39,7 @@ FILE=$(zenity --file-selection \
     --title="Select Wallpaper for $TARGET" \
     --filename="$START_DIR/" \
     --file-filter="Images | *.png *.jpg *.jpeg *.webp *.bmp *.svg *.gif" \
+    --file-filter="Videos | *.mp4 *.webm *.mkv *.mov *.m4v *.avi" \
     2>/dev/null)
 
 [ -z "$FILE" ] && echo "null" && exit 0

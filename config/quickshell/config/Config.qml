@@ -175,6 +175,11 @@ Singleton {
                     property bool enabled: false // the wallpaper is drawn by awww (hypr/scripts/wallpaper.sh)
                     property url defaultPath: Directories.defaultsPath + "/default.jpg"
                     property string path: "" // global wallpaper (file:// url). Empty -> defaultPath. A per-monitor wallpaper wins over this.
+                    property JsonObject live: JsonObject { // animated wallpapers (darci/services/LiveWallpaper.qml)
+                        property bool enabled: true
+                        property bool pauseOnBattery: true
+                        property bool pauseUnderWindows: false
+                    }
                     property JsonObject parallax: JsonObject {
                         property bool enabled: true
                         property bool enableSidebarLeft: true

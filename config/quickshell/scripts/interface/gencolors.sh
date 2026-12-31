@@ -39,6 +39,15 @@ if [[ "$WALLPAPER_PATH" == file://* ]]; then
     WALLPAPER_PATH="$(printf '%b' "${WALLPAPER_PATH//%/\\x}")"
 fi
 
+# a video: the colours of the picture that stands for it (made by wallpaper.sh)
+case "${WALLPAPER_PATH,,}" in
+    *.mp4|*.webm|*.mkv|*.mov|*.m4v|*.avi|*.gif)
+        still="$HOME/.cache/wallpaper/stills/$(printf %s "$WALLPAPER_PATH" | md5sum | cut -d' ' -f1).jpg"
+        for _ in $(seq 20); do [ -s "$still" ] && break; sleep 0.25; done
+        [ -s "$still" ] && WALLPAPER_PATH=$still
+        ;;
+esac
+
 if ! $USER_WIDE; then
     if [[ -z "$CONFIG_PATH" || ! -f "$CONFIG_PATH" ]]; then
         echo "Error: config file not found: $CONFIG_PATH" >&2

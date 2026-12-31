@@ -10,6 +10,7 @@ import qs.modules.functions
 import qs.services
 import qs.config
 import qs.modules.components
+import qs.darci.services as Darci
 import "../../functions/ConfigUtils.js" as ConfigUtils
 
 Item {
@@ -30,11 +31,14 @@ Item {
     FolderListModel {
         id: wallpaperModel
         folder: wallpapersPage.wallpaperFolder
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
+        nameFilters: Darci.LiveWallpaper.nameFilters
+        caseSensitive: false
         showDirs: false
         showDotAndDotDot: false
         showHidden: false
     }
+
+    Component.onCompleted: Darci.LiveWallpaper.prepare()
 
     // Header with folder path
     Rectangle {
@@ -319,7 +323,7 @@ Item {
                     Image {
                         id: wallImg
                         anchors.fill: parent
-                        source: delegateRoot.fileUrl
+                        source: Darci.LiveWallpaper.preview(String(delegateRoot.fileUrl))
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         cache: true

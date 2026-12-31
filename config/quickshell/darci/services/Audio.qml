@@ -15,8 +15,11 @@ Singleton {
     readonly property bool bluetooth: sink?.name.startsWith("bluez") ?? false
     readonly property string output: sink?.description ?? "No output"
 
-    readonly property string icon: bluetooth ? (muted ? "󰟎" : "󰋋")
+    // Muted: a cross. Turned down to nothing: crossed out
+    readonly property bool silent: muted || percent === 0
+    readonly property string icon: bluetooth ? (silent ? "󰟎" : "󰋋")
         : muted ? "󰝟"
+        : percent === 0 ? "󰖁"
         : ["󰕿", "󰖀", "󰕾"][Math.min(2, Math.floor(percent / 34))]
 
     function setVolume(value: real, limit: real): void {

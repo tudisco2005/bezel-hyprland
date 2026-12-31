@@ -12,6 +12,10 @@ qt6-5compat
 qt6-wayland
 # wallpaper, clipboard, screenshots, notifications
 awww
+# animated wallpapers
+ffmpeg
+qt6-multimedia
+qt6-multimedia-ffmpeg
 cliphist
 wl-clipboard
 grim

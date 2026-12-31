@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import qs.config
 import qs.modules.components
 import qs.services
+import qs.darci.services as Darci
 
 ContentMenu {
 
@@ -68,28 +69,20 @@ ContentMenu {
                 color: Appearance.m3colors.m3surfaceContainer
                 clip: true
 
+                // What is really on the desktop (drawn by awww, see hypr/scripts/wallpaper.sh)
                 Image {
+                    id: preview
                     anchors.fill: parent
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: false
+                    property int turn: 0
+                    source: `file://${Quickshell.env("HOME")}/.local/state/wallpaper?${turn}`
 
-                    readonly property string previewImg: ConfigResolver.wallpaper(displayName)
-
-                    source: previewImg + "?t=" + Date.now()
-                    opacity: Config.runtime.appearance.background.enabled ? 1 : 0
-
-                    Behavior on opacity { Anim {} }
-                }
-
-                StyledText {
-                    anchors.centerIn: parent
-                    text: "Wallpaper Manager Disabled"
-                    font.pixelSize: Metrics.fontSize("title")
-
-                    opacity: !Config.runtime.appearance.background.enabled ? 1 : 0
-
-                    Behavior on opacity { Anim {} }
+                    readonly property string chosen: ConfigResolver.wallpaper(displayName) + Darci.LiveWallpaper.file
+                    onChosenChanged: again.restart()
+                    // the script needs a moment to put it in place
+                    Timer { id: again; interval: 1500; onTriggered: preview.turn++ }
                 }
             }
 
@@ -132,16 +125,44 @@ ContentMenu {
                     onClicked: Config.updateKey(["monitors", displayName, "wallpaper"], undefined)
                 }
             }
+        }
+    }
+
+    ContentCard {
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Metrics.spacing(16)
+
+            StyledText {
+                text: "Animated Wallpapers"
+                font.pixelSize: Metrics.fontSize("big")
+                font.bold: true
+            }
 
             StyledSwitchOption {
                 title: "Enabled"
-                description: "Enable or disable the wallpaper daemon."
-                prefField: "appearance.background.enabled"
+                description: "Play videos and GIFs. Off: only their first frame."
+                prefField: "appearance.background.live.enabled"
+            }
+
+            StyledSwitchOption {
+                title: "Pause on Battery"
+                description: "Also with the Saver power profile."
+                prefField: "appearance.background.live.pauseOnBattery"
+            }
+
+            StyledSwitchOption {
+                title: "Pause under Windows"
+                description: "Only move on an empty desktop. It always pauses behind a fullscreen window and the lock screen."
+                prefField: "appearance.background.live.pauseUnderWindows"
             }
         }
     }
 
     ContentCard {
+        // only the background of nucleus can do it, and awww draws ours
+        visible: Config.runtime.appearance.background.enabled
 
         ColumnLayout {
             Layout.fillWidth: true

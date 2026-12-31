@@ -81,7 +81,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | traffico: freccia giù azzurra durante un download, freccia su ambra durante un upload, grigie a riposo | grafici di download e upload, processi che stanno usando la rete, con il PID | |
 | | audio | volume, uscita, microfono | rotella: volume · destro: muto |
 | | temperatura: azzurro, ambra o rosso secondo il componente più vicino al suo limite | tutti i sensori, ventole e loro velocità | |
-| | batteria: percentuale e spina se è collegata (sui PC senza batteria è piena e senza numero) | tempo rimasto, andamento della carica, profilo energetico, luminosità, consumi di CPU, GPU, RAM, disco e rete | |
+| | batteria: percentuale e spina se è collegata (sui PC senza batteria è piena e senza numero) | tempo rimasto, andamento della carica, profilo energetico, luminosità (se lo schermo si può regolare), consumi di CPU, GPU, RAM, disco e rete | |
 | | spegnimento, sempre in fondo | blocca, sospendi, esci, riavvia, spegni | gli ultimi tre vanno tenuti premuti |
 
 Pallini: **verde** microfono, **arancione** fotocamera, **blu** posizione, **viola** condivisione dello schermo.
@@ -138,6 +138,15 @@ Su AN517-41, AN515-46, AN515-57 e AN515-58 altri proprietari confermano che gli 
 | `SUPER+L` / `Esc` | blocca / esci |
 | `Stamp` | screenshot |
 
+## Sfondi animati
+
+Metti un video (`mp4`, `webm`, `mkv`, `mov`, `m4v`, `avi`) o una GIF in `~/Pictures/Wallpapers` e sceglilo con `SUPER+W`: le anteprime animate hanno il simbolo ▶. `aurora.mp4` è un esempio già pronto.
+
+- L'audio non viene riprodotto. Schermata di blocco, login e colori usano un fotogramma del video.
+- **Pausa automatica**: con lo schermo bloccato, dietro una finestra a schermo intero, a batteria e con il profilo `Saver`. In `SUPER+I` → Wallpapers si può togliere la pausa a batteria, o tenerlo fermo anche quando ci sono finestre aperte.
+- **Consumi**: con la decodifica hardware il costo è basso. Su Intel serve `intel-media-driver`; senza, lavora la CPU. Bastano video a 1080p e 30 fps.
+- È un programma separato dalla shell: se un video dà problemi resta l'immagine ferma, e barra e blocco schermo continuano a funzionare.
+
 ## Programmi inclusi
 
 - **undo**: annulla quello che l'ultimo comando ha fatto ai file. `rm qualcosa`, poi `undo` su una riga a parte. `undo doctor` controlla che funzioni. Non vede i comandi lanciati con `sudo`.
@@ -153,7 +162,7 @@ Le versioni sono fissate, con sha256, in `packages/tools.txt` e `packages/hyprmo
 | monitor, tastiera, app predefinite, tue scorciatoie | `~/.config/hypr/hyprland.lua` |
 | altezza barra, numero di workspace, icone, apertura al passaggio del mouse | `SUPER+I` → Bar |
 | colori | `SUPER+I` → Appearance: schema fisso `bezel`, o generato dallo sfondo |
-| sfondi | immagini in `~/Pictures/Wallpapers`, poi `SUPER+W` |
+| sfondi | immagini, video e GIF in `~/Pictures/Wallpapers`, poi `SUPER+W` |
 | font e misure | `~/.config/quickshell/bezel/config/Theme.qml` |
 
 ```
@@ -163,6 +172,7 @@ config/quickshell/           la shell
   bezel/                     launcher, lock screen, panoramica, widget, screenshot
   darci/                     pannelli che scendono dalla barra
   greeter/                   schermata di login
+  live/                      riproduttore degli sfondi animati
 config/nucleus-shell/        schema di colori
 packages/                    elenchi dei pacchetti
 system/                      servizi di sistema: traffico per programma, ventole
@@ -171,7 +181,7 @@ system/                      servizi di sistema: traffico per programma, ventole
 ## Macchine virtuali
 
 - Non comunicano temperature, ventole e uso della GPU, e non hanno il profilo `Perform`: quei pannelli lo dicono.
-- **VMware**: con il suo driver 3D i programmi OpenGL perdono la connessione a Hyprland, shell compresa. `hypr/bezel/env.lua` riconosce VMware e fa disegnare alla CPU: funziona, ma le animazioni sono meno fluide che su un PC vero.
+- **VMware**: con il suo driver 3D i programmi OpenGL perdono la connessione a Hyprland, shell compresa. `hypr/bezel/env.lua` riconosce VMware e fa disegnare alla CPU: funziona, ma le animazioni sono meno fluide che su un PC vero. Uno sfondo animato lì occupa più di due core, quindi si muove solo sul desktop vuoto.
 - L'installer imposta la scala a 1 nelle macchine virtuali, dove quella automatica sbaglia.
 
 ## Licenza
