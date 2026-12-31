@@ -47,6 +47,8 @@ while read -r kind rel; do
             # backup); never rm through it: with --link it is a symlink to the repo
             in_owned=
             for d in $OWNED_DIRS; do [[ $rel == "$d"/* ]] && in_owned=1; done
+            # the same for a folder that went to the backup whole
+            while read -r _ d; do [[ $rel == "$d"/* ]] && { in_owned=1; rm -f "${CONFIG_DST:?}/$rel"; }; done < <(grep '^moved ' "$MANIFEST" || true)
             [ -n "$in_owned" ] || { rm -f "${CONFIG_DST:?}/$rel"; restore "$rel"; }
             dirs+=("$(dirname "$rel")") ;;
         dir)
