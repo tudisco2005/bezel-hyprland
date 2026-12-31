@@ -2,7 +2,7 @@
 return function(o)
     hl.config({
         general = {
-            gaps_in  = 4,    -- 8 px between two windows: same as the Quickshell frame thickness
+            gaps_in  = { top = 4, right = 2, bottom = 4, left = 2 },   -- between two windows: 4 px side by side, 8 px one above the other
             gaps_out = { top = 1, right = 0, bottom = 0, left = 0 },   -- windows reach the frame, whose rounded corners go around
                              -- theirs; one pixel of air below the bar
 
