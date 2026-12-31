@@ -42,11 +42,17 @@ Row {
         }
     }
 
+    // As far from the icons as the app in front is from the workspaces on the other side
+    readonly property int mediaGap: bar.width < 1400 ? 24 : 72
+
     MediaItem {
+        id: media
         open: root.panel === "media"
-        titleWidth: Math.max(0, Math.min(170, root.room - fixed.width - 80))
+        titleWidth: Math.max(0, Math.min(170, root.room - fixed.width - 80 - root.mediaGap))
         onClicked: root.requested("media")
     }
+    // opens and closes together with it
+    Item { width: root.mediaGap * media.width / Math.max(1, media.implicitWidth); height: 1; visible: media.visible }
 
     BarItem {
         visible: Store.stopwatchActive

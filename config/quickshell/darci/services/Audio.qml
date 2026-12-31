@@ -15,12 +15,13 @@ Singleton {
     readonly property bool bluetooth: sink?.name.startsWith("bluez") ?? false
     readonly property string output: sink?.description ?? "No output"
 
-    // Muted: a cross. Turned down to nothing: crossed out
     readonly property bool silent: muted || percent === 0
-    readonly property string icon: bluetooth ? (silent ? "󰟎" : "󰋋")
-        : muted ? "󰝟"
-        : percent === 0 ? "󰖁"
-        : ["󰕿", "󰖀", "󰕾"][Math.min(2, Math.floor(percent / 34))]
+    readonly property string icon: bluetooth ? (silent ? "󰟎" : "󰋋") : speaker(percent, muted)
+
+    // Muted: a cross. Turned down to nothing: crossed out
+    function speaker(percent: int, muted: bool): string {
+        return muted ? "󰝟" : percent === 0 ? "󰖁" : ["󰕿", "󰖀", "󰕾"][Math.min(2, Math.floor(percent / 34))];
+    }
 
     function setVolume(value: real, limit: real): void {
         if (sink?.audio)
