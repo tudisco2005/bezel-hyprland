@@ -8,7 +8,7 @@ import qs.bezel.config
 PanelWindow {
     anchors { top: true; right: true }
     exclusionMode: ExclusionMode.Ignore
-    margins { top: Theme.size.barHeight + 14; right: Theme.size.frame + 14 }
+    margins { top: Theme.size.barHeight + 14; right: Theme.size.frameSide + 14 }
     implicitWidth: widgets.width
     implicitHeight: widgets.implicitHeight
     color: "transparent"

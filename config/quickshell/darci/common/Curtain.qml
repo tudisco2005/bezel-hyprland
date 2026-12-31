@@ -13,7 +13,7 @@ Shape {
     readonly property string outline: {
         const r = Math.min(Theme.panelRadius, drop / 2);
         const j = Math.min(Theme.joinRadius, drop / 2);
-        const f = Theme.frame;
+        const f = Theme.frameSide;
         const l = joinLeft ? Theme.joinRadius : 0;
         const w = width - (joinRight ? Theme.joinRadius : 0);
         const left = joinLeft

@@ -23,13 +23,14 @@ PanelWindow {
     readonly property bool open: ready && Ui.panel === "peek"
 
     readonly property int t: Theme.size.frame
+    readonly property int side: Theme.size.frameSide
     readonly property int r: Theme.size.frameRadius
 
     // only the area inside the frame: the bar stays visible
     Item {
         id: area
-        x: win.t; y: Theme.size.barHeight
-        width: win.width - 2 * win.t; height: win.height - y - win.t
+        x: win.side; y: Theme.size.barHeight
+        width: win.width - 2 * win.side; height: win.height - y - win.t
         clip: true
         opacity: win.open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.anim.normal; easing.type: Easing.OutCubic } }

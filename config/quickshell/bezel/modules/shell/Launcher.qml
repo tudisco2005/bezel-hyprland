@@ -245,7 +245,7 @@ PanelWindow {
     // close animation ends (see settle), so it runs to the end instead of freezing.
     Item {
         id: box
-        x: Math.round(Theme.size.barWidth + (win.width - Theme.size.barWidth - Theme.size.frame - width) / 2)
+        x: Math.round(Theme.size.barWidth + (win.width - Theme.size.barWidth - Theme.size.frameSide - width) / 2)
         y: Math.round(win.height * 0.2)
         width: panel.width; height: panel.implicitHeight
         visible: win.sized
