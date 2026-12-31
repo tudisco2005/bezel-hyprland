@@ -92,7 +92,10 @@ acer_known() { [[ $(acer_model) =~ ^Nitro\ (AN517-54|AN517-41|AN515-57|AN515-46|
 find_hyprland() {
     [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && pgrep -xu "$(id -u)" Hyprland >/dev/null || return 0
     export HYPRLAND_INSTANCE_SIGNATURE
-    HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr" 2>/dev/null | head -1)
+    # the newest one that is running: a crash or a closed session leaves its folder behind
+    local d
+    HYPRLAND_INSTANCE_SIGNATURE=$(ls -td "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/hypr/*/ 2>/dev/null | while read -r d; do
+        kill -0 "$(head -1 "$d/hyprland.lock" 2>/dev/null)" 2>/dev/null && basename "$d" && break; done) || true
 }
 
 # ---------- system services ----------
