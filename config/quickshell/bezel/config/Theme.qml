@@ -72,7 +72,7 @@ Singleton {
         readonly property int spacing: 6
         readonly property int frame: 8          // frame thickness left/right/bottom (0 = no frame; keep it even: scale 1.5)
         readonly property bool hasFrame: frame > 0
-        readonly property int frameRadius: 12   // inner frame corners (they round the outer window corners)
+        readonly property int frameRadius: 11   // inner frame corners (they round the outer window corners)
         readonly property int barWidth: frame     // left edge: just the frame (the bar is at the top)
         readonly property int fillet: 12        // concave fillets of panels coming out of the edges (even)
         readonly property int islandHeight: 26

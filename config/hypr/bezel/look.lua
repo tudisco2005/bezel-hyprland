@@ -22,7 +22,7 @@ return function(o)
         },
 
         decoration = {
-            rounding = 12,  -- as the inner corners of the Quickshell frame (frameRadius in bezel/config/Theme.qml):
+            rounding = 11,  -- as the inner corners of the Quickshell frame (frameRadius in bezel/config/Theme.qml):
                             -- the line around the selected window follows them
             rounding_power = 2,  -- plain circular arc (no squircle needed with such a small radius)
 
