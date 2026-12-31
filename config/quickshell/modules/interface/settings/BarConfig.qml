@@ -25,7 +25,31 @@ ContentMenu {
         }
     }
     ContentCard {
+        StyledText { text: "Weather and clock"; font.pixelSize: Metrics.fontSize(20); font.bold: true }
+        WeatherPlace { Layout.fillWidth: true }
+        StyledSwitchOption {
+            title: "Weather"
+            description: "Icon and temperature next to the time."
+            prefField: "bar.modules.show.weather"
+        }
+        StyledSwitchOption {
+            title: "Date"
+            description: "Day and month next to the time."
+            prefField: "bar.modules.show.date"
+        }
+        StyledSwitchOption {
+            title: "Seconds"
+            description: "Redraws the clock every second."
+            prefField: "bar.modules.show.seconds"
+        }
+    }
+    ContentCard {
         StyledText { text: "Workspaces"; font.pixelSize: Metrics.fontSize(20); font.bold: true }
+        StyledSwitchOption {
+            title: "App name"
+            description: "Name of the app in front, before the workspaces."
+            prefField: "bar.modules.show.appName"
+        }
         StyledSwitchOption {
             title: "App icons"
             description: "Show the icons of the open apps in their workspace."
@@ -56,6 +80,46 @@ ContentMenu {
             title: "Privacy dots"
             description: "Coloured dots while an app uses microphone, camera, location or shares the screen."
             prefField: "bar.modules.statusIcons.privacyDotsEnabled"
+        }
+        StyledSwitchOption {
+            title: "Music"
+            description: "Title of what is playing."
+            prefField: "bar.modules.show.media"
+        }
+        StyledSwitchOption {
+            title: "Coffee cup"
+            description: "Keeps the screen on. Always shown while it is lit."
+            prefField: "bar.modules.show.caffeine"
+        }
+        StyledSwitchOption {
+            title: "Keyboard language"
+            description: "Shown only with more than one (kb_layout in hyprland.lua)."
+            prefField: "bar.modules.show.keyboard"
+        }
+        StyledSwitchOption {
+            title: "Traffic"
+            description: "Arrows that light up while something goes in or out."
+            prefField: "bar.modules.show.traffic"
+        }
+        StyledSwitchOption {
+            title: "Volume"
+            description: "Volume, devices and mixer."
+            prefField: "bar.modules.show.audio"
+        }
+        StyledSwitchOption {
+            title: "Temperature"
+            description: "Coloured by the hottest part."
+            prefField: "bar.modules.show.temperature"
+        }
+        StyledSwitchOption {
+            title: "Battery"
+            description: "Charge and power profile."
+            prefField: "bar.modules.show.battery"
+        }
+        StyledSwitchOption {
+            title: "Battery percentage"
+            description: "The number next to the battery."
+            prefField: "bar.modules.show.batteryPercent"
         }
     }
     ContentCard {

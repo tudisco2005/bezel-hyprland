@@ -20,6 +20,7 @@ Row {
     signal requested(string name)
 
     readonly property var icons: Config.runtime.bar.modules.statusIcons
+    readonly property var show: Config.runtime.bar.modules.show
     readonly property int batteryReadings: BatteryHistory.samples.length   // records from login on, not from the first look at the panel
 
     height: Theme.barHeight
@@ -47,6 +48,7 @@ Row {
 
     MediaItem {
         id: media
+        shown: root.show.media
         open: root.panel === "media"
         titleWidth: Math.max(0, Math.min(170, root.room - fixed.width - 80 - root.mediaGap))
         onClicked: root.requested("media")
@@ -60,6 +62,15 @@ Row {
         onRightClicked: Store.resetStopwatch()
         Glyph { height: parent.height; text: Store.stopwatchRunning ? "󱎫" : "󰏤"; color: time.color }
         Stopwatch { id: time; height: parent.height; color: Store.stopwatchRunning ? Theme.water : Theme.dim }
+    }
+
+    // The timer, unless it is hidden in its panel (the eye). Click: pause, right click: off
+    BarItem {
+        visible: Countdown.active && Store.timerInBar
+        onClicked: Countdown.toggle()
+        onRightClicked: Countdown.reset()
+        Glyph { height: parent.height; text: Countdown.running ? "󰔛" : "󰏤"; color: Countdown.running ? Theme.amber : Theme.dim }
+        Numeral { height: parent.height; text: Format.clock(Countdown.seconds); color: Countdown.running ? Theme.amber : Theme.dim }
     }
 
     Row {
@@ -143,11 +154,12 @@ Row {
         // Keeps the screen on while it is lit
         BarItem {
             padding: 6
+            visible: root.show.caffeine || Bezel.Caffeine.active
             onClicked: Bezel.Caffeine.toggle()
             Glyph { height: parent.height; text: Bezel.Caffeine.active ? "󰅶" : "󰛊"; color: Bezel.Caffeine.active ? Theme.coral : Theme.dim }
         }
 
-        // Right click: do not disturb. Rings when something comes in.
+        // Yellow while there is something that has not been read. Right click: do not disturb. Rings when something comes in.
         PanelItem {
             name: "notifications"
             peek: false
@@ -156,7 +168,7 @@ Row {
             Glyph {
                 height: parent.height
                 text: Notifications.dnd ? "󰂛" : "󰂚"
-                color: Notifications.dnd ? Theme.faint : Theme.text
+                color: Notifications.unread > 0 ? Theme.yellow : Notifications.dnd ? Theme.faint : Theme.text
                 transformOrigin: Item.Top
 
                 SequentialAnimation on rotation {
@@ -179,8 +191,18 @@ Row {
                 height: parent.height
                 visible: Notifications.count > 0
                 text: Notifications.count
-                color: Theme.coral
+                color: Notifications.unread > 0 ? Theme.yellow : Theme.dim
             }
+        }
+
+        // Language of the keyboard, only when there is more than one. Right click: the next one
+        PanelItem {
+            name: "keyboard"
+            visible: KeyLayout.several && root.show.keyboard
+            onRightClicked: KeyLayout.next()
+            onScrolled: KeyLayout.next()
+            Glyph { height: parent.height; text: "󰌌"; font.pixelSize: 15; color: Theme.dim }
+            Numeral { height: parent.height; text: KeyLayout.code.toUpperCase(); font.pixelSize: 12 }
         }
 
         PanelItem {
@@ -198,6 +220,7 @@ Row {
         // Traffic: the arrow down is cyan while something comes in, the arrow up amber while something goes out
         PanelItem {
             name: "traffic"
+            visible: root.show.traffic
             spacing: -1
             Glyph { height: parent.height; text: "󰁅"; font.pixelSize: 14; color: NetTraffic.downloading ? Theme.water : Theme.faint }
             Glyph { height: parent.height; text: "󰁝"; font.pixelSize: 14; color: NetTraffic.uploading ? Theme.peak : Theme.faint }
@@ -205,6 +228,7 @@ Row {
 
         PanelItem {
             name: "audio"
+            visible: root.show.audio
             onRightClicked: Audio.toggleMute()
             onScrolled: direction => Audio.step(direction)
             Glyph { height: parent.height; text: Audio.icon; color: Audio.silent ? Theme.faint : Theme.text }
@@ -214,6 +238,7 @@ Row {
         // Temperature: the colour follows the part that is nearest to its limit, with the degrees when it gets hot
         PanelItem {
             name: "heat"
+            visible: root.show.temperature
             readonly property color tone: Heat.hottest ? Theme.heat(Heat.level) : Theme.dim
             Glyph { height: parent.height; text: Heat.level > 0.8 ? "󰸁" : "󰔏"; color: parent.parent.tone }
             Numeral { height: parent.height; visible: Heat.level > 0.8; text: `${Math.round(Heat.hottest?.temp ?? 0)}°`; color: parent.parent.tone }
@@ -223,6 +248,7 @@ Row {
         // The panel has the power profile, the time left and what is using the power
         PanelItem {
             name: "battery"
+            visible: root.show.battery
             Glyph {
                 height: parent.height
                 visible: Battery.plugged || !Battery.present
@@ -233,7 +259,7 @@ Row {
             BatteryCell { anchors.verticalCenter: parent.verticalCenter; percent: Battery.present ? Battery.percent : 100 }
             Numeral {
                 height: parent.height
-                visible: Battery.present
+                visible: Battery.present && root.show.batteryPercent
                 text: Battery.packs.length > 1 ? Battery.packs.map(p => `${Math.round(p.percentage * 100)}%`).join(" ") : `${Battery.percent}%`
                 color: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.text
             }

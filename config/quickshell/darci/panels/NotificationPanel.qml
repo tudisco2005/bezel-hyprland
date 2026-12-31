@@ -9,7 +9,7 @@ import qs.darci.services
 ColumnLayout {
     id: root
 
-    readonly property int contentWidth: 380
+    readonly property int contentWidth: 400
     property bool clearing: false
 
     function clearAll(): void {
@@ -46,38 +46,45 @@ ColumnLayout {
             Numeral { text: "Notifications"; font.pixelSize: 18 }
             Label {
                 text: Notifications.count === 0 ? "Nothing new"
-                    : `${Notifications.count} ${Notifications.count === 1 ? "notification" : "notifications"}`
+                    : Notifications.unread > 0 ? `${Notifications.unread} new of ${Notifications.count}`
+                    : `${Notifications.count} ${Notifications.count === 1 ? "notification" : "notifications"}, all read`
                 color: Theme.dim
                 font.pixelSize: 12
                 font.weight: Font.Normal
             }
         }
 
-        // Clear all
-        Rectangle {
-            implicitWidth: clearRow.implicitWidth + 22
+        component Pill: Rectangle {
+            id: pill
+            property string icon
+            property string name
+            property bool available: true
+            signal clicked
+            implicitWidth: pillRow.implicitWidth + 22
             implicitHeight: 32
             radius: 10
-            color: clearMouse.containsMouse ? Theme.raiseMore : Theme.raise
-            opacity: Notifications.count > 0 ? 1 : 0
+            color: pillMouse.containsMouse ? Theme.raiseMore : Theme.raise
+            opacity: available ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: 160 } }
             Behavior on color { ColorAnimation { duration: 120 } }
 
             Row {
-                id: clearRow
+                id: pillRow
                 anchors.centerIn: parent
                 spacing: 7
-                Glyph { anchors.verticalCenter: parent.verticalCenter; text: "󰗩"; font.pixelSize: 15 }
-                Label { anchors.verticalCenter: parent.verticalCenter; text: "Clear all" }
+                Glyph { anchors.verticalCenter: parent.verticalCenter; text: pill.icon; font.pixelSize: 15 }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: pill.name }
             }
             MouseArea {
-                id: clearMouse
+                id: pillMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: root.clearAll()
+                onClicked: pill.clicked()
             }
         }
+        Pill { icon: "󰄭"; name: "Read all"; available: Notifications.unread > 0; onClicked: Notifications.markAllRead() }
+        Pill { icon: "󰗩"; name: "Clear all"; available: Notifications.count > 0; onClicked: root.clearAll() }
     }
 
     ToggleRow {

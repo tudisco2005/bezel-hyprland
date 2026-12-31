@@ -287,6 +287,20 @@ Singleton {
                         property bool bluetoothStatusEnabled: true
                         property bool privacyDotsEnabled: true
                     }
+                    property JsonObject show: JsonObject { // what else the bar shows
+                        property bool appName: true
+                        property bool date: true
+                        property bool seconds: false
+                        property bool weather: true
+                        property bool media: true
+                        property bool caffeine: true
+                        property bool keyboard: true
+                        property bool traffic: true
+                        property bool audio: true
+                        property bool temperature: true
+                        property bool battery: true
+                        property bool batteryPercent: true
+                    }
                     property JsonObject systemUsage: JsonObject {
                         property bool enabled: true
                         property bool cpuStatsEnabled: true

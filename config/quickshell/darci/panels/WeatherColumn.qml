@@ -3,12 +3,23 @@ import QtQuick.Layouts
 import qs.darci.common
 import qs.darci.services
 
-// Weather now, or of one of the next days. The place can be clicked to change it.
+// Weather now, or of the day that is chosen in the calendar. The place can be clicked to change it.
 ColumnLayout {
     id: root
 
-    property int dayIndex: 0
-    readonly property var weather: dayIndex === 0 ? Weather.now : Weather.days[dayIndex] ?? null
+    property string date        // "2026-12-31"
+    property string today
+    signal moved(int days)
+    signal back                 // to today
+
+    readonly property bool isToday: date === today
+    readonly property var day: Weather.day(date)
+    readonly property var weather: isToday ? Weather.now : day
+    readonly property string last: Weather.days[Weather.days.length - 1]?.date ?? today
+
+    // what has fallen, for the days that have gone by; the chance of rain for the others
+    readonly property bool measured: date < today && weather !== null
+    readonly property real amount: weather?.amount ?? 0
 
     spacing: 0
     Component.onCompleted: Weather.refresh()
@@ -28,27 +39,24 @@ ColumnLayout {
             implicitWidth: 30
             implicitHeight: 28
             icon: "󰅁"
-            enabled: root.dayIndex > 0
-            opacity: enabled ? 1 : 0.35
-            onTriggered: root.dayIndex--
+            onTriggered: root.moved(-1)
         }
         Label {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: {
-                const date = Weather.days[root.dayIndex]?.date;
-                return root.dayIndex === 0 ? "Now" : date ? new Date(`${date}T12:00`).toLocaleDateString(Theme.locale, "dddd") : "";
-            }
+            text: root.isToday ? "Now" : root.date ? new Date(`${root.date}T12:00`).toLocaleDateString(Theme.locale, "ddd d MMMM") : ""
+            font.capitalization: Font.Capitalize
             font.weight: Font.DemiBold
+            MouseArea { anchors.fill: parent; enabled: !root.isToday; cursorShape: Qt.PointingHandCursor; onClicked: root.back() }
         }
         ActionButton {
             framed: false
             implicitWidth: 30
             implicitHeight: 28
             icon: "󰅂"
-            enabled: root.dayIndex < Weather.days.length - 1
+            enabled: root.date < root.last
             opacity: enabled ? 1 : 0.35
-            onTriggered: root.dayIndex++
+            onTriggered: root.moved(1)
         }
     }
 
@@ -70,8 +78,22 @@ ColumnLayout {
     }
     Label {
         Layout.alignment: Qt.AlignHCenter
-        text: Weather.problem || (root.weather ? Weather.kind(root.weather.code).name : "Loading")
+        text: root.weather ? Weather.kind(root.weather.code).name : root.date > root.last ? "Too far for a forecast" : Weather.problem || "Loading"
         font.pixelSize: 14
+    }
+
+    // Lowest and highest, sunrise and sunset
+    Row {
+        Layout.alignment: Qt.AlignHCenter
+        Layout.topMargin: 4
+        spacing: 6
+        opacity: root.day ? 1 : 0
+        component Small: Label { color: Theme.dim; font.pixelSize: 12 }
+        Small { text: `${Math.round(root.day?.low ?? 0)}° / ${Math.round(root.day?.temperature ?? 0)}°` }
+        Glyph { height: parent.height; text: "󰖜"; font.pixelSize: 13; color: Theme.amber; leftPadding: 8 }
+        Small { text: root.day?.sunrise ?? "" }
+        Glyph { height: parent.height; text: "󰖛"; font.pixelSize: 13; color: Theme.coral; leftPadding: 4 }
+        Small { text: root.day?.sunset ?? "" }
     }
 
     Item {
@@ -132,7 +154,8 @@ ColumnLayout {
         // 20 m/s is a full gale
         Gauge { icon: "󰖝"; name: "Wind"; value: (root.weather?.wind ?? 0) / 20; figure: root.weather ? `${Math.round(root.weather.wind)} m/s` : "" }
         Gauge { icon: "󰖎"; name: "Humid"; value: (root.weather?.humidity ?? 0) / 100; figure: root.weather ? `${Math.round(root.weather.humidity)}%` : "" }
-        Gauge { icon: "󰖌"; name: "Rain"; value: (root.weather?.rain ?? 0) / 100; figure: root.weather ? `${Math.round(root.weather.rain)}%` : "" }
+        Gauge { icon: "󰖌"; name: "Rain"; value: root.measured ? root.amount / 20 : (root.weather?.rain ?? 0) / 100
+            figure: root.measured ? `${root.amount < 10 ? root.amount.toFixed(1) : Math.round(root.amount)} mm` : root.weather ? `${Math.round(root.weather.rain ?? 0)}%` : "" }
         // From -10 to 35 degrees
         Gauge { icon: "󰔏"; name: "Feels"; tint: Theme.amber; value: ((root.weather?.feels ?? -10) + 10) / 45; figure: root.weather ? `${Math.round(root.weather.feels)}°` : "" }
     }

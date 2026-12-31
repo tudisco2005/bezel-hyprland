@@ -86,7 +86,8 @@ Item {
     implicitHeight: card.implicitHeight * Math.min(1, 0.6 + 0.4 * enter)
     opacity: Math.min(enter, 1 - exit)
 
-    HoverHandler { id: hover }
+    readonly property bool unread: Notifications.isUnread(n)
+    HoverHandler { id: hover; onHoveredChanged: if (hovered) Notifications.markRead(root.n) }
 
     Item {
         id: card
@@ -182,6 +183,18 @@ Item {
                     text: "󰂚"
                     font.pixelSize: 13
                     color: root.critical ? Theme.coral : Theme.dim
+                }
+                // not read yet
+                Rectangle {
+                    visible: root.unread
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: Theme.yellow
+                    opacity: closeButton.opacity > 0 ? 0 : 1
                 }
                 Label {
                     id: appName

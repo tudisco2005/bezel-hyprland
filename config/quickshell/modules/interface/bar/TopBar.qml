@@ -18,6 +18,7 @@ PanelWindow {
     required property var modelData
     readonly property var workspace: Hyprland.monitorFor(screen)?.activeWorkspace ?? null
     readonly property bool emptyWorkspace: !workspace || workspace.toplevels.values.length === 0
+    readonly property var show: Config.runtime.bar.modules.show
     readonly property string panel: Panels.screenName === screen.name ? Panels.current : ""
 
     function toggle(name: string): void {
@@ -70,6 +71,7 @@ PanelWindow {
         // The app in front, in a slot that is always as wide: names of different length would push the
         // workspaces around at every change of window
         Item {
+            visible: bar.show.appName
             width: bar.width < 1400 ? 120 : 160
             height: parent.height
             ActiveWindow {
@@ -99,8 +101,9 @@ PanelWindow {
         open: bar.panel === "time"
         onClicked: bar.toggle("time")
 
-        SystemClock { id: now; precision: SystemClock.Minutes }
+        SystemClock { id: now; precision: bar.show.seconds ? SystemClock.Seconds : SystemClock.Minutes }
         Label {
+            visible: bar.show.date
             height: parent.height
             text: now.date.toLocaleDateString(Theme.locale, "ddd d MMM")
             font.capitalization: Font.Capitalize
@@ -109,7 +112,7 @@ PanelWindow {
         Numeral {
             id: time
             height: parent.height
-            text: Qt.formatDateTime(now.date, "HH:mm")
+            text: Qt.formatDateTime(now.date, bar.show.seconds ? "HH:mm:ss" : "HH:mm")
             font.pixelSize: 15
             font.weight: Font.Bold
             color: Theme.coral
@@ -117,14 +120,14 @@ PanelWindow {
         // Weather right now
         Glyph {
             height: parent.height
-            visible: Weather.now !== null
+            visible: bar.show.weather && Weather.now !== null
             text: Weather.now ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""
             font.pixelSize: 16
             color: Theme.water
         }
         Numeral {
             height: parent.height
-            visible: Weather.now !== null
+            visible: bar.show.weather && Weather.now !== null
             text: Weather.now ? `${Math.round(Weather.now.temperature)}°` : ""
         }
     }
@@ -168,6 +171,12 @@ PanelWindow {
         side: Qt.AlignRight
         content: Component { MediaPanel {} }
         backdrop: Component { ArtGlow {} }
+    }
+    Drop {
+        name: "keyboard"
+        bar: bar
+        side: Qt.AlignRight
+        content: Component { KeyboardPanel {} }
     }
     Drop {
         name: "network"

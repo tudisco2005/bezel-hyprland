@@ -26,6 +26,7 @@ return function(o)
     bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("quickshell ipc call panel toggle notifications"), "Notifications")
     bind(mainMod .. " + A", hl.dsp.exec_cmd("quickshell ipc call sidebarLeft toggle"), "Sidebar (assistant, system, wallpapers)")
     bind(mainMod .. " + I", hl.dsp.exec_cmd("quickshell ipc call settings open ''"), "Shell settings")
+    bind(mainMod .. " + K", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), "Next keyboard layout", { locked = true })
     bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"), "Lock screen")
     bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.config/hypr/scripts/session.sh logout"), "Log out")
 
@@ -42,18 +43,12 @@ return function(o)
         for _, v in ipairs(t or {}) do if v == tag then return true end end
         return false
     end
-    local function focusMode()
-        local w = hl.get_active_window()
-        if not w then return end
+    local function isFullscreen(w)     -- maximized counts too
+        local f = w and w.fullscreen
+        return f ~= nil and f ~= false and f ~= 0
+    end
+    local function enterFocus(w)
         local sel = "address:" .. w.address
-        if hasTag(w, "focusmode") then
-            hl.dispatch(hl.dsp.window.tag({ tag = "-focusmode", window = sel }))
-            if not focusWasFloating[w.address] then
-                hl.dispatch(hl.dsp.window.float({ action = "disable", window = sel }))
-            end
-            focusWasFloating[w.address] = nil
-            return
-        end
         focusWasFloating[w.address] = w.floating
         local m = hl.get_active_monitor()
         local mw, mh = m.width / m.scale, m.height / m.scale
@@ -62,11 +57,52 @@ return function(o)
         hl.dispatch(hl.dsp.window.resize({ x = math.floor(mw * 0.80), y = math.floor(mh * 0.90), window = sel }))
         hl.dispatch(hl.dsp.window.center({ window = sel }))
     end
+    local function leaveFocus(w)
+        local sel = "address:" .. w.address
+        hl.dispatch(hl.dsp.window.tag({ tag = "-focusmode", window = sel }))
+        if not focusWasFloating[w.address] then
+            hl.dispatch(hl.dsp.window.float({ action = "disable", window = sel }))
+        end
+        focusWasFloating[w.address] = nil
+    end
+
+    -- Focus mode and fullscreen are never on at the same time: a window that is both keeps the dimming and the
+    -- floating of the first one under the second. Fullscreen steps out of focus mode, and back into it at the end.
+    local backToFocus = {}        -- address -> was in focus mode before going fullscreen
+    local function toggleFullscreen(mode)
+        local w = hl.get_active_window()
+        if not w then return end
+        if hasTag(w, "focusmode") and not isFullscreen(w) then
+            leaveFocus(w)
+            backToFocus[w.address] = true
+        end
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = mode }))
+        w = hl.get_active_window()
+        if w and backToFocus[w.address] and not isFullscreen(w) then
+            backToFocus[w.address] = nil
+            enterFocus(w)
+        end
+    end
+    local function focusMode()
+        local w = hl.get_active_window()
+        if not w then return end
+        if isFullscreen(w) then       -- from fullscreen straight to focus mode
+            backToFocus[w.address] = nil
+            hl.dispatch(hl.dsp.window.fullscreen({ action = "unset" }))
+            w = hl.get_active_window()
+            if not w then return end
+            if not hasTag(w, "focusmode") then enterFocus(w) end
+        elseif hasTag(w, "focusmode") then
+            leaveFocus(w)
+        else
+            enterFocus(w)
+        end
+    end
     bind(mainMod .. " + Z", focusMode, "Toggle focus mode (large centered window)")
     bind(mainMod .. " + P", hl.dsp.window.pseudo(), "Pseudo-tiling")
     bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), "Toggle split direction")    -- dwindle only
-    bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }), "Maximize (bar visible)")
-    bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), "Fullscreen")
+    bind(mainMod .. " + F", function() toggleFullscreen("maximized") end, "Maximize (bar visible)")
+    bind(mainMod .. " + SHIFT + F", function() toggleFullscreen("fullscreen") end, "Fullscreen")
 
     -- Resize the active window with mainMod + CTRL + arrow keys
     bind(mainMod .. " + CTRL + left",  hl.dsp.window.resize({ x = -50, y = 0,   relative = true }), "Resize window", { repeating = true })

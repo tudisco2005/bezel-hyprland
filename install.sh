@@ -112,6 +112,9 @@ systemd-detect-virt -q --vm 2>/dev/null && scale=1
 # keyboard layout of the system, for the first hyprland.lua
 kb_layout=$(localectl status 2>/dev/null | awk -F': ' '/X11 Layout/ {print $2}' | cut -d, -f1)
 kb_variant=$(localectl status 2>/dev/null | awk -F': ' '/X11 Variant/ {print $2}' | cut -d, -f1)
+kb_layout=${kb_layout:-us}
+# a second one to switch to (SUPER+K or the bar): the US one, Italian where the system is US already
+kb_second=us; [ "$kb_layout" = us ] && kb_second=it
 
 backup() {  # move ~/.config/<rel> into the backup, once
     local rel=$1 dst="$CONFIG_DST/$1"
@@ -128,7 +131,7 @@ PLACEHOLDERS='@(HOME|CONFIG|SCALE|KB_LAYOUT|KB_VARIANT)@'   # only these; other 
 
 render() {  # copy with placeholders filled in, same permissions as the source
     sed -e "s|@HOME@|$HOME|g" -e "s|@CONFIG@|$CONFIG_DST|g" -e "s|\"@SCALE@\"|$scale_lua|g" \
-        -e "s|@KB_LAYOUT@|${kb_layout:-us}|g" -e "s|@KB_VARIANT@|${kb_variant:-}|g" "$1" > "$2"
+        -e "s|@KB_LAYOUT@|$kb_layout,$kb_second|g" -e "s|@KB_VARIANT@|${kb_variant:-},|g" "$1" > "$2"
     chmod --reference="$1" "$2"
 }
 
@@ -199,6 +202,15 @@ for c in "${CHOSEN[@]}"; do
     done
     info "$c"
 done
+
+# hyprland.lua belongs to the user: an older one with a single keyboard layout gets the second one only if wanted
+lua="$CONFIG_DST/hypr/hyprland.lua"
+if [ -n "$UPDATE" ] && [ -f "$lua" ] && [ ! -L "$lua" ] && one=$(grep -oP '^\s*kb_layout\s*=\s*"\K[a-z]+(?=")' "$lua"); then
+    second=us; [ "$one" = us ] && second=it
+    if ask "Your keyboard has one layout ($one). Add \"$second\", to switch with SUPER+K or from the bar?" n; then
+        sed -i -E "s/^(\s*kb_layout\s*=\s*\"$one)\"/\1,$second\"/; s/^(\s*kb_variant\s*=\s*\"[^\",]*)\"/\1,\"/" "$lua"
+    fi
+fi
 
 # nvim writes a plugin lock file next to our init.lua: remember if the user already had one (uninstall keeps it)
 if [ -z "$UPDATE" ] && [[ " ${CHOSEN[*]} " == *" nvim "* ]] && [ -e "$CONFIG_DST/nvim/nvim-pack-lock.json" ]; then
@@ -365,7 +377,7 @@ if [ -n "$GREETER" ]; then
         [ -d /etc/quickshell-greeter ] && cp -r /etc/quickshell-greeter "$STATE/greeter-files"
     fi
     [ "$scale" = auto ] || export GREETER_SCALE=$scale
-    KB_LAYOUT=${kb_layout:-us} "$CONFIG_SRC/quickshell/greeter/install.sh" >/dev/null
+    KB_LAYOUT=$kb_layout "$CONFIG_SRC/quickshell/greeter/install.sh" >/dev/null
     sudo install -m 644 "$CONFIG_SRC/quickshell/greeter/greetd.toml" /etc/greetd/config.toml
     sudo systemctl enable -f greetd.service >/dev/null 2>&1
     info "greetd enabled (previous display manager: $(cat "$STATE/greeter"))"

@@ -10,9 +10,10 @@ import qs.darci.services
 Item {
     id: root
 
-    property int dayIndex: 0
+    property string date    // the day that is shown, "2026-12-31"
+    readonly property bool isToday: date === Format.day(clock.date)
 
-    readonly property var hours: Weather.days[dayIndex]?.hours.filter(h => h.hour % 3 === 2) ?? []
+    readonly property var hours: Weather.day(date)?.hours.filter(h => h.hour % 3 === 2) ?? []
     readonly property real radiusX: 206
     readonly property real radiusY: 118
     property real turn: 0   // degrees the dial is turned away from its place
@@ -34,7 +35,7 @@ Item {
         easing.type: Easing.OutQuint
     }
     Component.onCompleted: { turn = -50; arrive.start(); }
-    onDayIndexChanged: { turn = -24; arrive.restart(); }
+    onDateChanged: { turn = -24; arrive.restart(); }
 
     SystemClock { id: clock; precision: SystemClock.Seconds }
 
@@ -61,7 +62,7 @@ Item {
     // Now
     Rectangle {
         readonly property real at: root.angle(clock.hours + clock.minutes / 60)
-        visible: root.dayIndex === 0
+        visible: root.isToday
         x: root.width / 2 + root.radiusX * Math.cos(at) - width / 2
         y: root.height / 2 + root.radiusY * Math.sin(at) - height / 2
         width: 10

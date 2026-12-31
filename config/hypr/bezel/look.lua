@@ -1,12 +1,16 @@
 -- Look and feel: gaps, dimming, shadows, blur, animations, layouts, misc.
--- Window corners: tiled windows are square and the shell frame rounds the ones in the screen corners.
 return function(o)
     hl.config({
         general = {
             gaps_in  = 4,    -- 8 px between two windows: same as the Quickshell frame thickness
             gaps_out = 0,    -- windows reach the frame: its rounded corners round the outer window corners
 
-            border_size = 0,   -- no border: the frame's rounded corners would cut it
+            -- a thin lighter line around the selected window
+            border_size = 2,
+            col = {
+                active_border   = "rgba(6f7d80ff)",
+                inactive_border = "rgba(161c1eff)",   -- nearly the colour of the frame
+            },
 
             -- resize windows by dragging borders and gaps
             resize_on_border = true,
@@ -18,9 +22,8 @@ return function(o)
         },
 
         decoration = {
-            rounding = 0,   -- tiled windows are square; the corners that sit in the frame corners are rounded by the
-                            -- (solid) Quickshell frame fillets, so only corners touching the frame corners look rounded,
-                            -- whatever the number of windows. Floating windows: see "floating-rounded" below.
+            rounding = 12,  -- as the inner corners of the Quickshell frame (frameRadius in bezel/config/Theme.qml):
+                            -- the line around the selected window follows them
             rounding_power = 2,  -- plain circular arc (no squircle needed with such a small radius)
 
             active_opacity   = 1.0,
@@ -124,6 +127,9 @@ return function(o)
     hl.config({
         misc = {
             force_default_wallpaper = 0,     -- no default wallpaper: awww draws it
+            -- a screen that was turned off comes back at the first key or movement, also when hypridle is not there
+            mouse_move_enables_dpms = true,
+            key_press_enables_dpms  = true,
             disable_hyprland_logo   = true,  -- don't load the logo/textures
             disable_splash_rendering = true, -- no joke subtitles on the background
             focus_on_activate       = true,  -- links clicked elsewhere bring the browser to the front

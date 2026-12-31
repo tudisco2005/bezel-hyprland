@@ -9,6 +9,22 @@ RowLayout {
 
     property int monthOffset: 0
 
+    // The day whose weather is shown, chosen in the calendar; empty = today
+    property string chosen: ""
+    readonly property string todayKey: Format.day(clock.date)
+    readonly property string shown: chosen || todayKey
+    function show(date: string): void {
+        chosen = date === todayKey ? "" : date;
+        Weather.want(date);
+    }
+    // One day on or back, turning the page of the calendar when needed
+    function move(days: int): void {
+        const at = new Date(`${shown}T12:00`);
+        at.setDate(at.getDate() + days);
+        monthOffset = (at.getFullYear() - today.getFullYear()) * 12 + at.getMonth() - today.getMonth();
+        show(Format.day(at));
+    }
+
     readonly property date today: clock.date
     readonly property date month: new Date(today.getFullYear(), today.getMonth() + monthOffset, 1)
     readonly property int leading: (month.getDay() + 6) % 7 // weeks start on Monday
@@ -53,7 +69,7 @@ RowLayout {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: root.monthOffset = 0
+                    onClicked: { root.monthOffset = 0; root.chosen = ""; }
                 }
             }
             ActionButton { framed: false; implicitWidth: 30; implicitHeight: 28; icon: "󰅁"; onTriggered: root.monthOffset-- }
@@ -96,6 +112,9 @@ RowLayout {
                     readonly property bool inMonth: !isWeek && day >= 1 && day <= root.days
                     readonly property bool isToday: inMonth && root.monthOffset === 0 && day === root.today.getDate()
 
+                    readonly property string key: inMonth ? Format.day(new Date(root.month.getFullYear(), root.month.getMonth(), day)) : ""
+                    readonly property bool isShown: inMonth && key === root.shown
+
                     text: isWeek ? (week < root.weeks ? root.weekNumber(new Date(root.month.getFullYear(), root.month.getMonth(), week * 7 - root.leading + 1)) : "")
                         : inMonth ? day : ""
                     font.pixelSize: isWeek ? 11 : 13
@@ -109,6 +128,26 @@ RowLayout {
                         radius: 12
                         color: Theme.coral
                         visible: cell.isToday
+                    }
+                    Rectangle {
+                        z: -1
+                        anchors.centerIn: parent
+                        width: 30
+                        height: 24
+                        radius: 12
+                        color: cell.isToday ? "transparent" : cell.isShown ? Theme.raiseMore : Theme.raise
+                        border.width: cell.isShown && !cell.isToday ? 1 : 0
+                        border.color: Theme.water
+                        visible: cell.isShown || dayMouse.containsMouse
+                    }
+                    // The weather of that day
+                    MouseArea {
+                        id: dayMouse
+                        anchors.fill: parent
+                        enabled: cell.inMonth
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.show(cell.key)
                     }
                 }
             }
@@ -147,6 +186,8 @@ RowLayout {
             }
         }
 
+        TimerRow { Layout.fillWidth: true; Layout.topMargin: 12 }
+
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             property real pending: 0
@@ -163,11 +204,15 @@ RowLayout {
     WeatherDial {
         id: dial
         Layout.alignment: Qt.AlignVCenter
-        dayIndex: weather.dayIndex
+        date: root.shown
     }
     WeatherColumn {
         id: weather
         Layout.alignment: Qt.AlignTop
         Layout.fillHeight: true
+        date: root.shown
+        today: root.todayKey
+        onMoved: days => root.move(days)
+        onBack: { root.chosen = ""; root.monthOffset = 0; }
     }
 }

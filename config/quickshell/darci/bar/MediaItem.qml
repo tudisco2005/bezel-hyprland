@@ -9,6 +9,7 @@ BarItem {
     id: media
 
     property real titleWidth: 170
+    property bool shown: true   // off in the settings of the bar
 
     // A paused track stays a minute, so it can be resumed from here
     Timer { id: linger; interval: 60000 }
@@ -20,7 +21,7 @@ BarItem {
         }
     }
 
-    readonly property bool wanted: Media.title !== "" && (Media.playing || linger.running || open)
+    readonly property bool wanted: shown && Media.title !== "" && (Media.playing || linger.running || open)
     property real amplitude: Media.playing ? 1 : 0
     // Ten steps a second. Smooth animations draw the bar again at every frame of the screen, which took more
     // power than everything else together, and at this size nobody sees the difference

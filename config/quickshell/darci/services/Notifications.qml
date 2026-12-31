@@ -20,6 +20,22 @@ Singleton {
 
     signal arrived
 
+    // ---- Not read yet: read is what the mouse has been on, or what was marked
+    readonly property int unread: list.filter(n => stamps.unread[n.id]).length
+    function isUnread(n: var): bool {
+        return n ? stamps.unread[n.id] === true : false;
+    }
+    function markRead(n: var): void {
+        if (!isUnread(n))
+            return;
+        const unread = Object.assign({}, stamps.unread);
+        delete unread[n.id];
+        stamps.unread = unread;
+    }
+    function markAllRead(): void {
+        stamps.unread = {};
+    }
+
     function toggleDnd(): void {
         Store.dnd = !Store.dnd;
     }
@@ -86,6 +102,7 @@ Singleton {
         id: stamps
         reloadableId: "notificationTimes"
         property var times: ({})
+        property var unread: ({})
     }
 
     Timer {
@@ -109,7 +126,9 @@ Singleton {
             n.tracked = true;
             root.now = Date.now();
             stamps.times = Object.assign({}, stamps.times, { [n.id]: root.now });
+            stamps.unread = Object.assign({}, stamps.unread, { [n.id]: true });
             n.closed.connect(() => {
+                root.markRead(n);
                 root.popups = root.popups.filter(p => p !== n);
                 const times = Object.assign({}, stamps.times);
                 delete times[n.id];

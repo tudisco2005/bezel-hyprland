@@ -8,13 +8,6 @@ return function(o)
         suppress_event = "maximize",
     })
 
-    -- floating windows don't touch the frame: they keep their own rounded corners
-    hl.window_rule({
-        name     = "floating-rounded",
-        match    = { float = true },
-        rounding = 12,
-    })
-
     hl.window_rule({
         name      = "single-window-plain",
         match     = { workspace = "w[tv1]" },
@@ -69,7 +62,7 @@ return function(o)
     -- focus mode (SUPER+Z): everything else is dimmed behind the front window
     hl.window_rule({
         name       = "focus-mode",
-        match      = { tag = "focusmode" },
+        match      = { tag = "focusmode", fullscreen = false },   -- an app that goes fullscreen by itself
         dim_around = true,
     })
 
