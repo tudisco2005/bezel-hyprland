@@ -31,7 +31,7 @@ ask() {
 
 # ---------- components ----------
 # paths are relative to config/ (and to ~/.config); a trailing / means "the whole folder"
-COMPONENTS=(core nettraffic acer gnome undo usbtree hyprmod yazi btop lazygit starship zathura imv zed nvim)
+COMPONENTS=(core nettraffic acer gnome undo usbtree hyprmod yazi btop lazygit fastfetch starship zathura imv zed nvim)
 component_paths() {
     case $1 in
         core)     echo "hypr/bezel/ hypr/scripts/ hypr/hyprland-gui.lua hypr/hyprland.lua hypr/hypridle.conf hypr/hyprlock.conf
@@ -40,6 +40,7 @@ component_paths() {
         yazi)     echo "yazi/" ;;
         btop)     echo "btop/" ;;
         lazygit)  echo "lazygit/" ;;
+        fastfetch) echo "fastfetch/" ;;
         starship) echo "starship.toml" ;;
         zathura)  echo "zathura/" ;;
         imv)      echo "imv/" ;;
@@ -59,17 +60,18 @@ component_desc() {
         yazi)     echo "yazi file manager (SUPER+E) — recommended" ;;
         btop)     echo "btop system monitor (opened from the bar)" ;;
         lazygit)  echo "lazygit colors" ;;
-        starship) echo "starship prompt (enable it in your shell rc)" ;;
+        fastfetch) echo "fastfetch: system summary in boxes, with icons" ;;
+        starship) echo "starship prompt on two lines (adds a line to your shell rc)" ;;
         zathura)  echo "zathura PDF viewer" ;;
         imv)      echo "imv image viewer" ;;
         zed)      echo "Zed editor theme \"Default Dark\" (theme file only)" ;;
-        nvim)     echo "neovim config — REPLACES ~/.config/nvim/init.lua" ;;
+        nvim)     echo "LazyVim: neovim as an IDE, in the colours of the theme$([ -e "$CONFIG_DST/nvim" ] && ! manifest_has "component nvim" && echo " — your ~/.config/nvim goes to the backup")" ;;
     esac
 }
 # default answer when asked interactively
 component_default() {
     case $1 in
-        nvim) echo n ;;
+        nvim) [ -e "$CONFIG_DST/nvim" ] && ! manifest_has "component nvim" && echo n || echo y ;;
         acer) acer_known && echo y || echo n ;;
         *)    echo y ;;
     esac
@@ -117,7 +119,27 @@ remove_socket() {
 OWNED_DIRS="quickshell hypr/bezel Kvantum/default-flat yazi/flavors/default.yazi"
 
 # files the user owns after the first install: never overwritten on update
-USER_FILES="hypr/hyprland.lua hypr/hyprland-gui.lua"
+USER_FILES="hypr/hyprland.lua hypr/hyprland-gui.lua nvim/lua/config/options.lua nvim/lua/config/keymaps.lua nvim/lua/config/autocmds.lua"
+
+# add_hook <what> <bash line> <zsh line> <fish line>: a marked line at the end of each shell rc; for the login shell the
+# file is made if there is none. remove_hook takes them out again
+add_hook() {
+    local what=$1 pair sh rc line; shift
+    local -A lines=([bash]=$1 [zsh]=$2 [fish]=$3)
+    for pair in "bash:$HOME/.bashrc" "zsh:$HOME/.zshrc" "fish:$CONFIG_DST/fish/config.fish"; do
+        sh=${pair%%:*} rc=${pair#*:} line=${lines[${pair%%:*}]}
+        [ -f "$rc" ] || { [ "$sh" = "$(basename "$SHELL")" ] && mkdir -p "$(dirname "$rc")" && touch "$rc"; } || continue
+        grep -qF "$line" "$rc" && continue
+        echo "$line  # bezel-nucleus: $what" >> "$rc"
+        note "$what added to ${rc/#$HOME/\~}"
+    done
+}
+remove_hook() {
+    local rc
+    for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$CONFIG_DST/fish/config.fish"; do
+        [ ! -f "$rc" ] || sed -i "/# bezel-nucleus: $1\$/d" "$rc"
+    done
+}
 
 manifest_has() { [ -f "$MANIFEST" ] && grep -qxF "$1" "$MANIFEST"; }
 manifest_add() { manifest_has "$1" || echo "$1" >> "$MANIFEST"; }

@@ -1,0 +1,1 @@
+-- On top of the keys of LazyVim: https://www.lazyvim.org/keymaps (in the editor: press Space and wait)

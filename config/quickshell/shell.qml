@@ -27,7 +27,7 @@ ShellRoot {
     //  - the slideshow (its timer is what rotates the wallpaper)
     //  - the plugin manager (scans/loads installed plugins)
     Component.onCompleted: {
-        running.length;     // a property nobody reads is never worked out, and its services would not start
+        running.forEach(service => service.objectName);     // a property nobody reads is never worked out, and its services would not start
         WallpaperSlideshow.scanFolder(false)
         PluginManager.refresh()
     }

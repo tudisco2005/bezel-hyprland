@@ -1,0 +1,1 @@
+-- On top of the autocommands of LazyVim: https://www.lazyvim.org/configuration/general#auto-commands

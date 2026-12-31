@@ -36,6 +36,9 @@ restore() {  # put the backed up ~/.config/<rel> back, if there is one
 
 # ---------- files ----------
 step "Config files"
+# what LazyVim wrote next to our files, before a configuration of yours comes back to that place
+grep -qx "component nvim" "$MANIFEST" && rm -f "$CONFIG_DST"/nvim/{lazy-lock,lazyvim}.json
+[ ! -f "$STATE/lazyvim" ] || rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/{lazy,mason}
 dirs=()
 while read -r kind rel; do
     case $kind in
@@ -67,7 +70,6 @@ done
 # data the theme writes while running (launcher usage, current wallpaper link, blurred lock copy, nvim plugin lock)
 rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/launches.json" "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper" "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper-live" "${XDG_STATE_HOME:-$HOME/.local/state}"/wallpaper-{day,sun}
 rm -rf "$CACHE_DST/wallpaper"
-grep -qx "component nvim" "$MANIFEST" && ! grep -qx "keep nvim/nvim-pack-lock.json" "$MANIFEST" && rm -f "$CONFIG_DST/nvim/nvim-pack-lock.json"
 rmdir "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell" "$CONFIG_DST/nvim" 2>/dev/null || true
 info "theme files removed"
 
@@ -118,9 +120,8 @@ if [ -f "$STATE/acer" ]; then
 fi
 
 # ---------- programs from GitHub ----------
-for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$CONFIG_DST/fish/config.fish"; do
-    [ -f "$rc" ] && sed -i '/# bezel-nucleus: undo hook$/d' "$rc"
-done
+remove_hook "undo hook"
+remove_hook prompt
 [ -f "$STATE/usbtree" ] && sudo rm -f /usr/local/bin/usbtree && info "usbtree removed"
 
 if [ -f "$STATE/hyprmod" ]; then

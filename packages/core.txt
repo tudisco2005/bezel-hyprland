@@ -22,6 +22,7 @@ grim
 imagemagick
 satty
 libnotify
+sound-theme-freedesktop
 jq
 curl
 iproute2

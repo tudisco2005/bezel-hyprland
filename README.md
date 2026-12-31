@@ -45,13 +45,13 @@ Per avere tutto senza domande, come sulla macchina di prova:
 | `--no-packages` | solo i file di configurazione |
 | `--link` | collegamenti alla repo invece di copie, comodo per modificarla |
 
-**Componenti**: `core`, `nettraffic`, `acer` (solo sui portatili Acer Nitro e Predator), `gnome`, `undo`, `usbtree`, `hyprmod`, `yazi`, `btop`, `lazygit`, `starship`, `zathura`, `imv`, `zed`, `nvim`.
+**Componenti**: `core`, `nettraffic`, `acer` (solo sui portatili Acer Nitro e Predator), `gnome`, `undo`, `usbtree`, `hyprmod`, `yazi`, `btop`, `lazygit`, `fastfetch`, `starship`, `zathura`, `imv`, `zed`, `nvim`.
 
-> `nvim` sostituisce la configurazione di neovim: con `--all` è compreso, senza opzioni la risposta predefinita è no.
+> `nvim` installa [LazyVim](https://www.lazyvim.org). Se hai già una tua configurazione di neovim, va nel backup: in quel caso la risposta predefinita è no, ma con `--all` è compreso.
 
 Alla fine riavvia, o esci e rientra scegliendo Hyprland.
 
-**Aggiornare**: `git pull && ./install.sh`. I tuoi `~/.config/hypr/hyprland.lua` e `hyprland-gui.lua` non vengono toccati.
+**Aggiornare**: `git pull && ./install.sh`. I tuoi `~/.config/hypr/hyprland.lua` e `hyprland-gui.lua`, e le opzioni e i tasti di neovim, non vengono toccati.
 **Disinstallare**: `./uninstall.sh` rimette la configurazione di prima; con `--packages` toglie anche i pacchetti aggiunti.
 
 ## Se Hyprland non parte
@@ -72,12 +72,14 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | Sinistra | logo | launcher | destro: barra laterale nucleus |
 | | app in primo piano | tempo d'uso per app | |
 | | workspace con le icone delle app aperte | va al workspace | destro: mappa · rotella: successivo/precedente |
-| Centro | data, ora e meteo attuale | calendario e previsioni | |
-| Destra | musica (se c'è) | pannello media; l'equalizzatore si apre dalla riga in fondo | destro: pausa |
+| Centro | data, ora e meteo attuale | calendario, meteo, cronometro e timer | |
+| Destra | timer e cronometro, se attivi | pausa | destro: azzera |
+| | musica (se c'è) | pannello media; l'equalizzatore si apre dalla riga in fondo | destro: pausa |
 | | pallini privacy (se serve) | | passaci sopra: quali app |
 | | avvisi, in un riquadro: dischi e chiavette, CPU, GPU e RAM oltre la soglia (90%), da giallo a rosso | spazio su ogni disco, o consumi | spariscono quando torni sotto |
 | | tazza | lo schermo resta acceso | |
-| | campanella | notifiche | destro: non disturbare |
+| | campanella, gialla se ci sono notifiche non lette | notifiche | destro: non disturbare |
+| | lingua della tastiera, se ce n'è più di una | elenco delle lingue | destro o rotella: la successiva |
 | | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come le icone sotto |
 | | traffico: freccia giù azzurra durante un download, freccia su ambra durante un upload, grigie a riposo | grafici di download e upload, processi che stanno usando la rete, con il PID | |
 | | audio | volume, uscita, microfono, mixer con il volume di ogni app che sta suonando | rotella: volume · destro: muto |
@@ -100,7 +102,13 @@ Consumi: il pannello della batteria mostra solo quello che il PC comunica.
 
 Traffico: i grafici coprono gli ultimi 5 minuti. L'elenco dei programmi richiede il componente `nettraffic`: un piccolo servizio che fa girare `bandwhich` solo mentre il pannello è aperto, con un utente senza altri permessi. Passa alla barra nome, PID e velocità di ogni processo, mai il contenuto. Il PID è `–` quando la connessione si è già chiusa. Vale quindi per il traffico del momento, non per quello passato.
 
-Meteo: la città è quella del fuso orario; clicca il nome nel pannello per cambiarla.
+Notifiche: una notifica è letta quando ci passi sopra il mouse nel pannello, o con `Read all`.
+
+Meteo: la città è quella del fuso orario. Si cambia in `SUPER+I` → Bar, o cliccando il nome nel pannello. Un clic su un giorno del calendario mostra il meteo di quel giorno: 16 giorni di previsioni, e il passato con la pioggia caduta.
+
+Timer: nel pannello dell'orario, con i pulsanti o la rotella sul tempo. L'occhio lo mostra o nasconde nella barra. Alla fine arriva una notifica con un suono, anche in "non disturbare"; se nel frattempo il PC era spento, arriva al rientro. Da terminale: `quickshell ipc call timer start 10`.
+
+Tastiera: l'installer aggiunge a quella del sistema il layout US (o quello italiano, se il sistema è già US). `SUPER+K` passa alla successiva. Le lingue sono in `kb_layout`, in `~/.config/hypr/hyprland.lua`.
 
 ## Acer Nitro: ventole e profili
 
@@ -128,11 +136,12 @@ Su AN517-41, AN515-46, AN515-57 e AN515-58 altri proprietari confermano che gli 
 | Tasti | |
 |---|---|
 | `SUPER+Spazio` | launcher (`=` calcoli, `>` comandi, `/` file, `?` web) |
-| `SUPER+Tab` | panoramica delle finestre |
+| `SUPER+Tab` | panoramica: le finestre e le miniature dei workspace si trascinano da un workspace all'altro |
 | `SUPER` da solo | mostra il desktop |
 | `SUPER+1…0` / `SUPER+Shift+1…0` | vai al workspace / spostaci la finestra |
 | `SUPER+T` / `E` / `B` | terminale / file / browser |
 | `SUPER+D` / `M` / `Shift+N` | calendario e meteo / mappa dei workspace / notifiche |
+| `SUPER+K` | lingua della tastiera |
 | `SUPER+A` / `I` | barra laterale nucleus / impostazioni della shell |
 | `SUPER+V` / `W` | appunti / sfondo |
 | `SUPER+Q` / `F` / `Z` | chiudi / massimizza / modalità focus |
@@ -148,7 +157,33 @@ Metti un video (`mp4`, `webm`, `mkv`, `mov`, `m4v`, `avi`) o una GIF in `~/Pictu
 - **Consumi**: con la decodifica hardware il costo è basso. Su Intel serve `intel-media-driver`; senza, lavora la CPU. Bastano video a 1080p e 30 fps.
 - È un programma separato dalla shell: se un video dà problemi resta l'immagine ferma, e barra e blocco schermo continuano a funzionare.
 
+## Sfondi che seguono la giornata
+
+Una cartella dentro `~/Pictures/Wallpapers` è uno sfondo che cambia con l'ora. Si sceglie con `SUPER+W`, dove ha il simbolo del sole. `mountains` è un esempio già pronto. L'orario di ogni immagine dipende dal suo nome:
+
+| Nomi | Quando |
+|---|---|
+| `07-30.jpg`, `12-00.jpg`, `bosco_18-45.jpg` | da quell'ora in poi |
+| `dawn`, `sunrise`, `morning`, `noon`, `afternoon`, `sunset`, `dusk`, `night` (anche solo alcuni) | secondo l'alba e il tramonto veri della città del meteo |
+| qualsiasi altro nome, per esempio `1.jpg` … `8.jpg` | in ordine, dividendo la giornata in parti uguali da mezzanotte |
+
 ## Programmi inclusi
+
+| | |
+|---|---|
+| Desktop | [Hyprland](https://github.com/hyprwm/Hyprland), [Quickshell](https://git.outfoxxed.me/quickshell/quickshell), [hypridle](https://github.com/hyprwm/hypridle), [hyprlock](https://github.com/hyprwm/hyprlock), [HyprMod](https://github.com/BlueManCZ/hyprmod), [GNOME](https://gitlab.gnome.org/GNOME/gnome-shell) di riserva |
+| Login | [greetd](https://git.sr.ht/~kennylevinsen/greetd), [tuigreet](https://github.com/tuigreet/tuigreet) |
+| Terminale | [kitty](https://github.com/kovidgoyal/kitty), [starship](https://starship.rs/), [fastfetch](https://github.com/fastfetch-cli/fastfetch), [LazyVim](https://www.lazyvim.org) su [neovim](https://neovim.io), [yazi](https://github.com/sxyazi/yazi), [btop](https://github.com/aristocratos/btop), [lazygit](https://github.com/jesseduffield/lazygit), [undo](https://github.com/edaywalid/undo), [usbtree](https://github.com/gnomeria/usbtree), [fd](https://github.com/sharkdp/fd), [ripgrep](https://github.com/BurntSushi/ripgrep) |
+| Documenti e immagini | [zathura](https://pwmt.org/projects/zathura/), [imv](https://sr.ht/~exec64/imv/) |
+| Sfondi e colori | [awww](https://codeberg.org/LGFae/awww), [matugen](https://github.com/InioX/matugen), [FFmpeg](https://ffmpeg.org), [ImageMagick](https://www.imagemagick.org/) |
+| Schermate e appunti | [grim](https://gitlab.freedesktop.org/emersion/grim), [satty](https://github.com/gabm/satty), [cliphist](https://github.com/sentriz/cliphist), [wl-clipboard](https://github.com/bugaevc/wl-clipboard) |
+| Dietro la barra | [PipeWire](https://pipewire.org), [NetworkManager](https://networkmanager.dev/), [BlueZ](http://www.bluez.org/), [UPower](https://upower.freedesktop.org), [power-profiles-daemon](https://gitlab.freedesktop.org/upower/power-profiles-daemon), [brightnessctl](https://github.com/Hummer12007/brightnessctl), [bandwhich](https://github.com/imsnif/bandwhich), [privacy-dots](https://github.com/alvaniss/privacy-dots), meteo di [Open-Meteo](https://open-meteo.com) |
+| Aspetto | [adw-gtk3](https://github.com/lassekongo83/adw-gtk3), [Kvantum](https://github.com/tsujan/Kvantum), [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme), [Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors), [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), [Inter](https://github.com/rsms/inter), [Material Symbols](https://github.com/google/material-design-icons) |
+
+L'elenco completo dei pacchetti è in `packages/`.
+
+- **Prompt** (starship): due righe, con utente, cartella e stato di git (`?` nuovi, `+` pronti, `!` modificati, `»` rinominati, `✘` eliminati, `$` da parte, `⇡⇣` commit da inviare o ricevere). La seconda riga mostra la durata dei comandi oltre i 2 secondi; a destra il codice d'errore e l'ora, tranne in bash, che non ha una parte destra. Si modifica in `~/.config/starship.toml`.
+- **LazyVim**: `Spazio` mostra tutti i comandi. I tuoi plugin vanno in `~/.config/nvim/lua/plugins/`. Al primo avvio scarica ancora qualche strumento.
 
 - **undo**: annulla quello che l'ultimo comando ha fatto ai file. `rm qualcosa`, poi `undo` su una riga a parte. `undo doctor` controlla che funzioni. Non vede i comandi lanciati con `sudo`.
 - **usbtree**: albero dei dispositivi USB. `sudo usbtree` mostra anche la banda reale.
@@ -161,7 +196,7 @@ Le versioni sono fissate, con sha256, in `packages/tools.txt` e `packages/hyprmo
 | Cosa | Dove |
 |---|---|
 | monitor, tastiera, app predefinite, tue scorciatoie | `~/.config/hypr/hyprland.lua` |
-| altezza barra, numero di workspace, icone, soglie degli avvisi, apertura al passaggio del mouse | `SUPER+I` → Bar |
+| barra: città del meteo, cosa mostrare, altezza, numero di workspace, soglie degli avvisi, apertura al passaggio del mouse | `SUPER+I` → Bar |
 | colori | `SUPER+I` → Appearance: schema fisso `bezel`, o generato dallo sfondo |
 | sfondi | immagini, video e GIF in `~/Pictures/Wallpapers`, poi `SUPER+W` |
 | font e misure | `~/.config/quickshell/bezel/config/Theme.qml` |
@@ -183,6 +218,7 @@ system/                      servizi di sistema: traffico per programma, ventole
 
 - Non comunicano temperature, ventole e uso della GPU, e non hanno il profilo `Perform`: quei pannelli lo dicono.
 - **VMware**: con il suo driver 3D i programmi OpenGL perdono la connessione a Hyprland, shell compresa. `hypr/bezel/env.lua` riconosce VMware e fa disegnare alla CPU: funziona, ma le animazioni sono meno fluide che su un PC vero. Uno sfondo animato lì occupa più di due core, quindi si muove solo sul desktop vuoto.
+- Non si sospendono e non spengono lo schermo da sole: una macchina virtuale sospesa resta nera e non si risveglia con mouse e tastiera.
 - L'installer imposta la scala a 1 nelle macchine virtuali, dove quella automatica sbaglia.
 
 ## Licenza

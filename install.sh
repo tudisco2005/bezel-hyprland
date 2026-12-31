@@ -160,6 +160,11 @@ install_file() {
     manifest_add "file $rel"
 }
 
+# another neovim configuration goes to the backup whole: mixed with this one neither would work
+if [[ " ${CHOSEN[*]} " == *" nvim "* ]] && ! manifest_has "file nvim/init.lua" && [ -e "$CONFIG_DST/nvim" ]; then
+    backup nvim; manifest_add "moved nvim"
+fi
+
 for c in "${CHOSEN[@]}"; do
     for rel in $(component_paths "$c"); do
         rel=${rel%/}
@@ -212,10 +217,8 @@ if [ -n "$UPDATE" ] && [ -f "$lua" ] && [ ! -L "$lua" ] && one=$(grep -oP '^\s*k
     fi
 fi
 
-# nvim writes a plugin lock file next to our init.lua: remember if the user already had one (uninstall keeps it)
-if [ -z "$UPDATE" ] && [[ " ${CHOSEN[*]} " == *" nvim "* ]] && [ -e "$CONFIG_DST/nvim/nvim-pack-lock.json" ]; then
-    manifest_has "keep nvim/nvim-pack-lock.json" || manifest_add "keep nvim/nvim-pack-lock.json"
-fi
+# the lock file of the plugins of an earlier version, which was not LazyVim yet
+if [[ " ${CHOSEN[*]} " == *" nvim "* ]] && ! manifest_has "keep nvim/nvim-pack-lock.json"; then rm -f "$CONFIG_DST/nvim/nvim-pack-lock.json"; fi
 
 # an old hyprland.conf next to hyprland.lua would be confusing: keep it in the backup
 if [ -e "$CONFIG_DST/hypr/hyprland.conf" ]; then
@@ -282,6 +285,28 @@ fetch_tool() {  # download the file for this machine into $1, checked
     echo "$1/${url##*/}"
 }
 
+if [[ " ${CHOSEN[*]} " == *" starship "* ]]; then
+    step "Prompt"
+    # zsh: powerlevel10k, that the configuration of CachyOS starts, has to go first
+    add_hook prompt 'command -v starship >/dev/null && eval "$(starship init bash)"' \
+        '(( $+commands[starship] )) && { (( $+functions[prompt_powerlevel9k_teardown] )) && prompt_powerlevel9k_teardown; eval "$(starship init zsh)"; }' \
+        'type -q starship; and starship init fish | source'
+    info "starship, in the next terminal you open"
+fi
+
+if [[ " ${CHOSEN[*]} " == *" nvim "* ]] && command -v nvim >/dev/null; then
+    step "LazyVim"
+    data=${XDG_DATA_HOME:-$HOME/.local/share}/nvim
+    if [ -d "$data/lazy/LazyVim" ]; then info "already installed (inside nvim: Space l to update it)"
+    else
+        [ -d "$data/lazy" ] || touch "$STATE/lazyvim"
+        note "downloading its plugins, a minute or two"
+        timeout 600 nvim --headless "+Lazy! install" +qa >/dev/null 2>&1 || true
+        if [ -d "$data/lazy/LazyVim" ]; then info "installed; the first start sets up the languages"
+        else warn "LazyVim: plugins not downloaded, nvim does it at the first start (needs network)"; fi
+    fi
+fi
+
 if [[ " ${CHOSEN[*]} " == *" undo "* && -z $NO_PKGS ]]; then
     step "undo"
     tmp=$(mktemp -d)
@@ -292,13 +317,7 @@ if [[ " ${CHOSEN[*]} " == *" undo "* && -z $NO_PKGS ]]; then
     rm -rf "$tmp"
     if [ -d /usr/share/undo ]; then
         # it records changes only in shells that load its hook
-        for pair in "bash:$HOME/.bashrc" "zsh:$HOME/.zshrc" "fish:$CONFIG_DST/fish/config.fish"; do
-            sh=${pair%%:*} rc=${pair#*:}
-            [ -f "$rc" ] || { [ "$sh" = "$(basename "$SHELL")" ] && mkdir -p "$(dirname "$rc")" && touch "$rc"; } || continue
-            grep -qF "/usr/share/undo/undo.$sh" "$rc" && continue
-            echo "source /usr/share/undo/undo.$sh  # bezel-nucleus: undo hook" >> "$rc"
-            note "hook added to ${rc/#$HOME/\~}"
-        done
+        add_hook "undo hook" "source /usr/share/undo/undo.bash" "source /usr/share/undo/undo.zsh" "source /usr/share/undo/undo.fish"
         info "open a new terminal, then \`undo doctor\` checks it"
     fi
 fi
