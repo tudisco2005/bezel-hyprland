@@ -9,6 +9,10 @@ import qs.bezel.config as Bezel
 Singleton {
     readonly property int barHeight: Bezel.Base.barHeight
     readonly property int itemHeight: Math.max(20, barHeight - 10)
+    // sizes inside the bar are given for a height of 36 and follow the real one
+    function bar(size: real): int {
+        return Math.round(size * barHeight / 36);
+    }
     readonly property int frame: Bezel.Theme.size.frame     // thickness of the frame around the screen, at the bottom
     readonly property int frameSide: Bezel.Theme.size.frameSide
     readonly property int panelRadius: 14

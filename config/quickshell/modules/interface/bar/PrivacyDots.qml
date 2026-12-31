@@ -9,16 +9,16 @@ import qs.services as Nucleus
 BarItem {
     id: root
 
-    padding: 7
+    padding: Theme.bar(7)
 
     Repeater {
         model: Nucleus.Privacy.active
         Rectangle {
             required property var modelData
             anchors.verticalCenter: parent?.verticalCenter
-            width: 7
-            height: 7
-            radius: 3.5
+            width: Theme.bar(7)
+            height: Theme.bar(7)
+            radius: width / 2
             color: modelData.color
         }
     }

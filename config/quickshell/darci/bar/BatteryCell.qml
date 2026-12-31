@@ -8,12 +8,13 @@ Item {
 
     property int percent: Battery.percent
 
-    implicitWidth: 25
-    implicitHeight: 11
+    implicitWidth: shell.width + 2
+    implicitHeight: shell.height
 
     Rectangle {
-        width: 23
-        height: 11
+        id: shell
+        width: Theme.bar(23)
+        height: Theme.bar(11)
         radius: 4
         color: "transparent"
         border.width: 1
@@ -22,16 +23,16 @@ Item {
         Rectangle {
             x: 2
             y: 2
-            width: Math.max(2, 19 * root.percent / 100)
-            height: 7
+            width: Math.max(2, (shell.width - 4) * root.percent / 100)
+            height: shell.height - 4
             radius: 2
             color: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Battery.plugged ? Theme.water : Theme.text
             Behavior on width { NumberAnimation { duration: 300 } }
         }
     }
     Rectangle {
-        x: 23.5
-        y: 4
+        x: shell.width + 0.5
+        y: (shell.height - height) / 2
         width: 1.5
         height: 3
         radius: 0.75

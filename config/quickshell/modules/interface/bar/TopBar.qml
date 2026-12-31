@@ -54,25 +54,25 @@ PanelWindow {
         anchors.left: parent.left
         anchors.leftMargin: 8
         height: parent.height
-        spacing: 8
+        spacing: Theme.bar(8)
 
         // Left click: launcher. Right click: the nucleus sidebar (assistant, system, wallpapers)
         BarItem {
-            padding: 9
+            padding: Theme.bar(9)
             open: Bezel.Ui.panel === "launcher"
             onClicked: {
                 Bezel.Ui.launcherMode = "apps";
                 Bezel.Ui.toggle("launcher");
             }
             onRightClicked: Globals.visiblility.sidebarLeft = !Globals.visiblility.sidebarLeft
-            Glyph { height: parent.height; text: "󰣇"; font.pixelSize: 17; color: Theme.coral }
+            Glyph { height: parent.height; text: "󰣇"; font.pixelSize: Theme.bar(17); color: Theme.coral }
         }
 
         // The app in front, in a slot that is always as wide: names of different length would push the
         // workspaces around at every change of window
         Item {
             visible: bar.show.appName
-            width: bar.width < 1400 ? 120 : 160
+            width: bar.width < 1400 ? Theme.bar(120) : Theme.bar(160)
             height: parent.height
             ActiveWindow {
                 empty: bar.emptyWorkspace
@@ -96,13 +96,14 @@ PanelWindow {
     BarItem {
         id: clock
         x: Math.round(bar.width / 2 - padding - time.x - time.width / 2)
-        padding: 10
-        spacing: 9
+        padding: Theme.bar(10)
+        spacing: Theme.bar(9)
         open: bar.panel === "time"
         onClicked: bar.toggle("time")
 
         SystemClock { id: now; precision: bar.show.seconds ? SystemClock.Seconds : SystemClock.Minutes }
         Label {
+            font.pixelSize: Theme.bar(13)
             visible: bar.show.date
             height: parent.height
             text: now.date.toLocaleDateString(Theme.locale, "ddd d MMM")
@@ -113,7 +114,7 @@ PanelWindow {
             id: time
             height: parent.height
             text: Qt.formatDateTime(now.date, bar.show.seconds ? "HH:mm:ss" : "HH:mm")
-            font.pixelSize: 15
+            font.pixelSize: Theme.bar(15)
             font.weight: Font.Bold
             color: Theme.coral
         }
@@ -122,10 +123,11 @@ PanelWindow {
             height: parent.height
             visible: bar.show.weather && Weather.now !== null
             text: Weather.now ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""
-            font.pixelSize: 16
+            font.pixelSize: Theme.bar(16)
             color: Theme.water
         }
         Numeral {
+            font.pixelSize: Theme.bar(13)
             height: parent.height
             visible: bar.show.weather && Weather.now !== null
             text: Weather.now ? `${Math.round(Weather.now.temperature)}°` : ""

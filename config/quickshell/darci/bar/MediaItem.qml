@@ -33,26 +33,26 @@ BarItem {
     visible: width > 0
     opacity: wanted ? 1 : 0
     clip: true
-    spacing: 8
+    spacing: Theme.bar(8)
     onRightClicked: Media.player?.togglePlaying()
     Behavior on width { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
     Behavior on opacity { NumberAnimation { duration: 220 } }
 
     Item {
-        width: 18
+        width: Theme.bar(18)
         height: parent.height
 
         ClippingRectangle {
             id: cover
             anchors.centerIn: parent
-            width: 18
-            height: 18
-            radius: 9
+            width: Theme.bar(18)
+            height: Theme.bar(18)
+            radius: width / 2
             color: Theme.raiseMore
 
             rotation: media.beat * 4 % 360      // once around in 9 seconds
 
-            Glyph { anchors.centerIn: parent; text: "󰎇"; font.pixelSize: 11; color: Theme.dim }
+            Glyph { anchors.centerIn: parent; text: "󰎇"; font.pixelSize: Theme.bar(11); color: Theme.dim }
             Image {
                 anchors.fill: parent
                 source: Media.player?.trackArtUrl ?? ""
@@ -72,9 +72,9 @@ BarItem {
         }
         Rectangle {
             anchors.centerIn: parent
-            width: 20
-            height: 20
-            radius: 10
+            width: Theme.bar(20)
+            height: Theme.bar(20)
+            radius: width / 2
             color: "transparent"
             border.width: 1
             border.color: Media.playing ? Theme.water : Theme.faint
@@ -83,6 +83,7 @@ BarItem {
     }
 
     Label {
+        font.pixelSize: Theme.bar(13)
         height: parent.height
         width: Math.min(implicitWidth, media.titleWidth)
         text: Media.artist ? `${Media.title} · ${Media.artist}` : Media.title

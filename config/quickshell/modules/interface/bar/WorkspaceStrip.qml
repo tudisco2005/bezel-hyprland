@@ -78,19 +78,19 @@ Item {
                     readonly property int shown: root.settings.showAppIcons ? Math.min(3, apps.length) : 0
 
                     visible: !root.compact || active || apps.length > 0
-                    width: Math.max(24, content.implicitWidth + 14)
+                    width: Math.max(Theme.bar(24), content.implicitWidth + Theme.bar(14))
                     height: parent.height
                     Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
                     Row {
                         id: content
                         anchors.centerIn: parent
-                        spacing: 5
+                        spacing: Theme.bar(5)
 
                         Numeral {
                             anchors.verticalCenter: parent.verticalCenter
                             text: cell.workspaceId
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.bar(12)
                             font.weight: cell.active ? Font.Bold : Font.Medium
                             color: cell.urgent ? Theme.amber : cell.active ? Theme.coral
                                 : cell.apps.length > 0 || mouse.containsMouse ? Theme.text : Theme.faint
@@ -105,8 +105,8 @@ Item {
                                 required property string modelData
                                 readonly property string source: Apps.icon(modelData)
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 16
-                                height: 16
+                                width: Theme.bar(16)
+                                height: Theme.bar(16)
                                 opacity: cell.active || mouse.containsMouse ? 1 : 0.7
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
 
@@ -117,7 +117,7 @@ Item {
                                     visible: app.source === ""
                                     radius: 4
                                     color: Theme.raiseMore
-                                    Numeral { anchors.centerIn: parent; text: app.modelData.slice(0, 1).toUpperCase(); font.pixelSize: 10 }
+                                    Numeral { anchors.centerIn: parent; text: app.modelData.slice(0, 1).toUpperCase(); font.pixelSize: Theme.bar(10) }
                                 }
                             }
                         }
@@ -126,7 +126,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: cell.shown > 0 && cell.apps.length > cell.shown
                             text: `+${cell.apps.length - cell.shown}`
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.bar(10)
                             color: Theme.dim
                         }
                     }

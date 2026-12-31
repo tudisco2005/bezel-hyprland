@@ -14,17 +14,18 @@ BarItem {
     readonly property var window: empty ? null : ToplevelManager.activeToplevel
     readonly property string appId: window?.appId ?? ""
 
-    spacing: 7
-    padding: 6
+    spacing: Theme.bar(7)
+    padding: Theme.bar(6)
 
     IconImage {
         id: icon
         visible: source != ""
-        implicitSize: 16
+        implicitSize: Theme.bar(16)
         anchors.verticalCenter: parent.verticalCenter
         source: Apps.icon(root.appId)
     }
     Label {
+        font.pixelSize: Theme.bar(13)
         height: parent.height
         width: Math.min(implicitWidth, root.maxWidth - 2 * root.padding - (icon.visible ? icon.width + root.spacing : 0))
         text: root.window ? (Apps.name(root.appId) || "?") : "Desktop"

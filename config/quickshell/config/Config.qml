@@ -264,7 +264,7 @@ Singleton {
                 property bool openOnHover: true // panels open when the mouse rests on their icon
                 property int radius: Appearance.rounding.large
                 property int margins: Appearance.margin.normal
-                property int density: 36
+                property int density: 38
                 property JsonObject alerts: JsonObject { // percent from which the bar warns (darci/services/Alerts.qml), 100 = never
                     property int disk: 90
                     property int memory: 90

@@ -30,7 +30,7 @@ Row {
         id: item
         property string name
         property bool peek: true
-        padding: 6
+        padding: Theme.bar(6)
         open: root.panel === name
         onClicked: root.requested(name)
         onHoveredChanged: {
@@ -60,8 +60,8 @@ Row {
         visible: Store.stopwatchActive
         onClicked: Store.toggleStopwatch()
         onRightClicked: Store.resetStopwatch()
-        Glyph { height: parent.height; text: Store.stopwatchRunning ? "󱎫" : "󰏤"; color: time.color }
-        Stopwatch { id: time; height: parent.height; color: Store.stopwatchRunning ? Theme.water : Theme.dim }
+        Glyph { font.pixelSize: Theme.bar(15); height: parent.height; text: Store.stopwatchRunning ? "󱎫" : "󰏤"; color: time.color }
+        Stopwatch { font.pixelSize: Theme.bar(13); id: time; height: parent.height; color: Store.stopwatchRunning ? Theme.water : Theme.dim }
     }
 
     // The timer, unless it is hidden in its panel (the eye). Click: pause, right click: off
@@ -69,8 +69,8 @@ Row {
         visible: Countdown.active && Store.timerInBar
         onClicked: Countdown.toggle()
         onRightClicked: Countdown.reset()
-        Glyph { height: parent.height; text: Countdown.running ? "󰔛" : "󰏤"; color: Countdown.running ? Theme.amber : Theme.dim }
-        Numeral { height: parent.height; text: Format.clock(Countdown.seconds); color: Countdown.running ? Theme.amber : Theme.dim }
+        Glyph { font.pixelSize: Theme.bar(15); height: parent.height; text: Countdown.running ? "󰔛" : "󰏤"; color: Countdown.running ? Theme.amber : Theme.dim }
+        Numeral { font.pixelSize: Theme.bar(13); height: parent.height; text: Format.clock(Countdown.seconds); color: Countdown.running ? Theme.amber : Theme.dim }
     }
 
     Row {
@@ -82,9 +82,9 @@ Row {
         // Background apps
         Row {
             height: parent.height
-            spacing: 10
-            leftPadding: 6
-            rightPadding: 6
+            spacing: Theme.bar(10)
+            leftPadding: Theme.bar(6)
+            rightPadding: Theme.bar(6)
             visible: SystemTray.items.values.length > 0
             Repeater {
                 model: SystemTray.items.values
@@ -92,7 +92,7 @@ Row {
                     id: tray
                     required property SystemTrayItem modelData
                     anchors.verticalCenter: parent.verticalCenter
-                    implicitSize: 16
+                    implicitSize: Theme.bar(16)
                     source: modelData.icon
                     MouseArea {
                         anchors.fill: parent
@@ -144,8 +144,8 @@ Row {
                         readonly property color tone: Theme.alarm(state?.value ?? 0, state?.limit ?? 0)
                         name: state?.panel ?? ""
                         open: name === "disk" && root.panel === "disk"
-                        Glyph { height: parent.height; text: alert.state?.icon ?? ""; font.pixelSize: 14; color: alert.tone }
-                        Numeral { height: parent.height; text: `${Math.floor(alert.state?.value ?? 0)}%`; font.pixelSize: 12; color: alert.tone }
+                        Glyph { height: parent.height; text: alert.state?.icon ?? ""; font.pixelSize: Theme.bar(14); color: alert.tone }
+                        Numeral { height: parent.height; text: `${Math.floor(alert.state?.value ?? 0)}%`; font.pixelSize: Theme.bar(12); color: alert.tone }
                     }
                 }
             }
@@ -153,10 +153,10 @@ Row {
 
         // Keeps the screen on while it is lit
         BarItem {
-            padding: 6
+            padding: Theme.bar(6)
             visible: root.show.caffeine || Bezel.Caffeine.active
             onClicked: Bezel.Caffeine.toggle()
-            Glyph { height: parent.height; text: Bezel.Caffeine.active ? "󰅶" : "󰛊"; color: Bezel.Caffeine.active ? Theme.coral : Theme.dim }
+            Glyph { font.pixelSize: Theme.bar(15); height: parent.height; text: Bezel.Caffeine.active ? "󰅶" : "󰛊"; color: Bezel.Caffeine.active ? Theme.coral : Theme.dim }
         }
 
         // Yellow while there is something that has not been read. Right click: do not disturb. Rings when something comes in.
@@ -166,6 +166,7 @@ Row {
             onRightClicked: Notifications.toggleDnd()
 
             Glyph {
+                font.pixelSize: Theme.bar(15)
                 height: parent.height
                 text: Notifications.dnd ? "󰂛" : "󰂚"
                 color: Notifications.unread > 0 ? Theme.yellow : Notifications.dnd ? Theme.faint : Theme.text
@@ -188,6 +189,7 @@ Row {
                 }
             }
             Numeral {
+                font.pixelSize: Theme.bar(13)
                 height: parent.height
                 visible: Notifications.count > 0
                 text: Notifications.count
@@ -201,15 +203,16 @@ Row {
             visible: KeyLayout.several && root.show.keyboard
             onRightClicked: KeyLayout.next()
             onScrolled: KeyLayout.next()
-            Glyph { height: parent.height; text: "󰌌"; font.pixelSize: 15; color: Theme.dim }
-            Numeral { height: parent.height; text: KeyLayout.code.toUpperCase(); font.pixelSize: 12 }
+            Glyph { height: parent.height; text: "󰌌"; font.pixelSize: Theme.bar(15); color: Theme.dim }
+            Numeral { height: parent.height; text: KeyLayout.code.toUpperCase(); font.pixelSize: Theme.bar(12) }
         }
 
         PanelItem {
             name: "network"
             visible: root.icons.networkStatusEnabled
-            Glyph { height: parent.height; text: Connectivity.icon; color: Connectivity.online ? Theme.text : Theme.faint }
+            Glyph { font.pixelSize: Theme.bar(15); height: parent.height; text: Connectivity.icon; color: Connectivity.online ? Theme.text : Theme.faint }
             Glyph {
+                font.pixelSize: Theme.bar(15)
                 height: parent.height
                 visible: root.icons.bluetoothStatusEnabled && Connectivity.adapter !== null
                 text: Connectivity.bluetoothIcon
@@ -222,8 +225,8 @@ Row {
             name: "traffic"
             visible: root.show.traffic
             spacing: -1
-            Glyph { height: parent.height; text: "󰁅"; font.pixelSize: 14; color: NetTraffic.downloading ? Theme.water : Theme.faint }
-            Glyph { height: parent.height; text: "󰁝"; font.pixelSize: 14; color: NetTraffic.uploading ? Theme.peak : Theme.faint }
+            Glyph { height: parent.height; text: "󰁅"; font.pixelSize: Theme.bar(14); color: NetTraffic.downloading ? Theme.water : Theme.faint }
+            Glyph { height: parent.height; text: "󰁝"; font.pixelSize: Theme.bar(14); color: NetTraffic.uploading ? Theme.peak : Theme.faint }
         }
 
         PanelItem {
@@ -231,8 +234,8 @@ Row {
             visible: root.show.audio
             onRightClicked: Audio.toggleMute()
             onScrolled: direction => Audio.step(direction)
-            Glyph { height: parent.height; text: Audio.icon; color: Audio.silent ? Theme.faint : Theme.text }
-            Glyph { height: parent.height; visible: Audio.micMuted; text: "󰍭"; color: Theme.faint }
+            Glyph { font.pixelSize: Theme.bar(15); height: parent.height; text: Audio.icon; color: Audio.silent ? Theme.faint : Theme.text }
+            Glyph { font.pixelSize: Theme.bar(15); height: parent.height; visible: Audio.micMuted; text: "󰍭"; color: Theme.faint }
         }
 
         // Temperature: the colour follows the part that is nearest to its limit, with the degrees when it gets hot
@@ -240,8 +243,8 @@ Row {
             name: "heat"
             visible: root.show.temperature
             readonly property color tone: Heat.hottest ? Theme.heat(Heat.level) : Theme.dim
-            Glyph { height: parent.height; text: Heat.level > 0.8 ? "󰸁" : "󰔏"; color: parent.parent.tone }
-            Numeral { height: parent.height; visible: Heat.level > 0.8; text: `${Math.round(Heat.hottest?.temp ?? 0)}°`; color: parent.parent.tone }
+            Glyph { font.pixelSize: Theme.bar(15); height: parent.height; text: Heat.level > 0.8 ? "󰸁" : "󰔏"; color: parent.parent.tone }
+            Numeral { font.pixelSize: Theme.bar(13); height: parent.height; visible: Heat.level > 0.8; text: `${Math.round(Heat.hottest?.temp ?? 0)}°`; color: parent.parent.tone }
         }
 
         // Power: charge of every battery, and a plug while it is on the mains (full and without a number on a machine that has no battery).
@@ -253,11 +256,12 @@ Row {
                 height: parent.height
                 visible: Battery.plugged || !Battery.present
                 text: Battery.plugIcon
-                font.pixelSize: 14
+                font.pixelSize: Theme.bar(14)
                 color: Theme.water
             }
             BatteryCell { anchors.verticalCenter: parent.verticalCenter; percent: Battery.present ? Battery.percent : 100 }
             Numeral {
+                font.pixelSize: Theme.bar(13)
                 height: parent.height
                 visible: Battery.present && root.show.batteryPercent
                 text: Battery.packs.length > 1 ? Battery.packs.map(p => `${Math.round(p.percentage * 100)}%`).join(" ") : `${Battery.percent}%`
@@ -268,7 +272,7 @@ Row {
         // Session, always the last one
         PanelItem {
             name: "power"
-            Glyph { height: parent.height; text: "󰐥"; color: BezelConfig.Base.error }
+            Glyph { font.pixelSize: Theme.bar(15); height: parent.height; text: "󰐥"; color: BezelConfig.Base.error }
         }
     }
 }

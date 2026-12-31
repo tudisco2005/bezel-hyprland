@@ -17,7 +17,7 @@ ContentMenu {
         }
         NumberStepper {
             label: "Height"
-            description: "Height of the bar in pixels."
+            description: "Height of the bar in pixels. Icons and text follow it."
             prefField: "bar.density"
             minimum: 30
             maximum: 48

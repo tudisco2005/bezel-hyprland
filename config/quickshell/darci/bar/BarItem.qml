@@ -8,7 +8,7 @@ Item {
     default property alias content: row.data
     property alias spacing: row.spacing
     property bool open: false
-    property int padding: 7
+    property int padding: Theme.bar(7)
     readonly property alias hovered: mouse.containsMouse
 
     signal clicked
@@ -32,7 +32,7 @@ Item {
         id: row
         anchors.horizontalCenter: parent.horizontalCenter
         height: parent.height
-        spacing: 6
+        spacing: Theme.bar(6)
     }
 
     MouseArea {
