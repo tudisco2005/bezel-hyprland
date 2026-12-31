@@ -52,7 +52,7 @@ PanelWindow {
     Row {
         id: left
         anchors.left: parent.left
-        anchors.leftMargin: Theme.frame
+        anchors.leftMargin: 8
         height: parent.height
         spacing: 8
 
@@ -135,7 +135,7 @@ PanelWindow {
     StatusRow {
         id: status
         anchors.right: parent.right
-        anchors.rightMargin: Theme.frame
+        anchors.rightMargin: 8
         bar: bar
         panel: bar.panel
         room: bar.width - clock.x - clock.width - 30
