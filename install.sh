@@ -347,6 +347,12 @@ if [ ! -f "$STATE/live-sample" ]; then
     touch "$STATE/live-sample"
 fi
 
+# and one that changes with the hour of the day
+if [ ! -f "$STATE/day-sample" ]; then
+    [ -e "$walls/mountains" ] || cp -r "$CONFIG_SRC/quickshell/defaults/mountains" "$walls/"
+    touch "$STATE/day-sample"
+fi
+
 # ---------- GTK settings (GNOME/libadwaita apps read them from dconf) ----------
 if command -v gsettings >/dev/null; then
     step "GTK settings"

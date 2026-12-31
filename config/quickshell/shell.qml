@@ -27,6 +27,7 @@ ShellRoot {
     //  - the slideshow (its timer is what rotates the wallpaper)
     //  - the plugin manager (scans/loads installed plugins)
     Component.onCompleted: {
+        running.length;     // a property nobody reads is never worked out, and its services would not start
         WallpaperSlideshow.scanFolder(false)
         PluginManager.refresh()
     }
@@ -84,7 +85,7 @@ ShellRoot {
     BezelDesktop { }
 
     // Screen time, equalizer, animated wallpaper have to run from the start
-    readonly property var running: [Darci.Usage, Darci.Equalizer, Darci.Notifications, Darci.LiveWallpaper]
+    readonly property var running: [Darci.Usage, Darci.Equalizer, Darci.Notifications, Darci.LiveWallpaper, Darci.DayWallpaper]
 
     // quickshell ipc call panel toggle time|usage|map|audio|system|battery|media|network|power|notifications
     IpcHandler {

@@ -203,13 +203,16 @@ Item {
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
-                        // it moves
+                        // it moves, or changes with the hour
                         Rectangle {
-                            visible: DarciServices.LiveWallpaper.isVideo(win.walls?.get(cellW.modelData, "fileName") ?? "")
+                            id: badge
+                            readonly property string file: win.walls?.get(cellW.modelData, "fileName") ?? ""
+                            readonly property bool day: DarciServices.LiveWallpaper.isDay(file)
+                            visible: day || DarciServices.LiveWallpaper.isVideo(file)
                             anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
                             width: 22; height: 22; radius: 11
                             color: Qt.rgba(0, 0, 0, 0.65)
-                            Text { anchors.centerIn: parent; text: "󰐊"; font.family: Theme.font.icons; font.pixelSize: 13; color: Theme.m.primary }
+                            Text { anchors.centerIn: parent; text: badge.day ? "󰖙" : "󰐊"; font.family: Theme.font.icons; font.pixelSize: 13; color: Theme.m.primary }
                         }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.activate(cellW.modelData, false) }
                     }

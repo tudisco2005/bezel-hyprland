@@ -222,7 +222,8 @@ PanelWindow {
         folder: "file://" + Quickshell.env("HOME") + "/Pictures/Wallpapers"
         nameFilters: DarciServices.LiveWallpaper.nameFilters
         caseSensitive: false
-        showDirs: false
+        showDirs: true       // a folder is a wallpaper that changes with the hour
+        showDirsFirst: true
         sortField: FolderListModel.Name
     }
     readonly property bool choosingWall: open && kind === "wallpapers"

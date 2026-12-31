@@ -38,10 +38,14 @@ Singleton {
     function isVideo(path: string): bool {
         return videoName.test(path);
     }
+    // A wallpaper of the day is a folder (DayWallpaper.qml): anything here that is no picture and no video
+    function isDay(path: string): bool {
+        return path !== "" && !isVideo(path) && !/\.(jpe?g|png|webp)$/i.test(path);
+    }
     // Something an Image can show, for any wallpaper. The name is the one of still_of() in wallpaper.sh
     function preview(url: string): string {
         const path = decodeURIComponent(url.replace(/^file:\/\//, "").replace(/\?.*$/, ""));
-        return isVideo(path) ? `file://${home}/.cache/wallpaper/stills/${Qt.md5(path)}.jpg?${stamp}` : url;
+        return isVideo(path) || isDay(path) ? `file://${home}/.cache/wallpaper/stills/${Qt.md5(path)}.jpg?${stamp}` : url;
     }
     function prepare(): void {
         stills.running = true;
