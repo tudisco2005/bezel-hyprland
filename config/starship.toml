@@ -1,15 +1,16 @@
 # starship: https://starship.rs/config/
 # "two-line-dev", a prompt on two lines: where I am above, room to type below. Git in detail, how long the last command
-# took (on a line of its own, from two seconds on), its exit code only when it failed. The part on the right needs fish or zsh (bash has none).
+# took (right below its output, from two seconds on), its exit code only when it failed. The part on the right needs fish or zsh (bash has none).
 "$schema" = 'https://starship.rs/config-schema.json'
 
 palette = "default"
-add_newline = true
+add_newline = false     # the empty line is in the format, below the duration
 
 format = """
+($cmd_duration
+)
 [┌─ ](overlay0)$username$hostname$directory$git_branch$git_state$git_status
-([├─ ](overlay0)$cmd_duration
-)[└─ ](overlay0)$character"""
+[└─ ](overlay0)$character"""
 right_format = "$status$time"
 
 [username]
@@ -55,7 +56,7 @@ diverged = "[⇅](red) [⇡${ahead_count}⇣${behind_count}](teal)"
 
 [cmd_duration]
 min_time = 2000
-format = "[$duration]($style)"
+format = "[took ](overlay0)[$duration]($style)"
 style = "peach"
 
 [character]
