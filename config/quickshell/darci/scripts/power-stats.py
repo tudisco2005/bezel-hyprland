@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One JSON line every few seconds with what the machine is using right now:
 GPUs, watts, disk and network. Everything that cannot be read is null, nothing needs root.
-Usage: power-stats.py [seconds]"""
+Usage: power-stats.py [seconds] [gpu]      gpu: only the GPUs, and nothing at all if none can be read"""
 import glob
 import json
 import os
@@ -206,8 +206,23 @@ def report(a, b):
     }
 
 
+def watch_gpus(every):
+    """For the alert in the bar, that runs all the time: as little as possible"""
+    cards = glob.glob(f"{SYS}/class/drm/card*/device/vendor")
+    if not any(read(c) in VENDORS for c in cards):
+        return
+    last, at = drm_clients(), time.monotonic()
+    while True:
+        time.sleep(every)
+        now, then, at = drm_clients(), at, time.monotonic()
+        print(json.dumps({"gpus": gpus(last, now, at - then)}), flush=True)
+        last = now
+
+
 def main():
     every = float(sys.argv[1]) if len(sys.argv) > 1 else 2
+    if "gpu" in sys.argv[2:]:
+        return watch_gpus(every)
     last = sample()
     time.sleep(0.4)     # something to show soon after the panel opens
     while True:

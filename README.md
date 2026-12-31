@@ -75,7 +75,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | Centro | data, ora e meteo attuale | calendario e previsioni | |
 | Destra | musica (se c'è) | pannello media; l'equalizzatore si apre dalla riga in fondo | destro: pausa |
 | | pallini privacy (se serve) | | passaci sopra: quali app |
-| | disco, solo oltre il 90%: giallo, poi sempre più rosso | spazio libero su ogni disco | sparisce quando torni sotto |
+| | avvisi, in un riquadro: dischi e chiavette, CPU, GPU e RAM oltre la soglia (90%), da giallo a rosso | spazio su ogni disco, o consumi | spariscono quando torni sotto |
 | | tazza | lo schermo resta acceso | |
 | | campanella | notifiche | destro: non disturbare |
 | | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come le icone sotto |
@@ -161,7 +161,7 @@ Le versioni sono fissate, con sha256, in `packages/tools.txt` e `packages/hyprmo
 | Cosa | Dove |
 |---|---|
 | monitor, tastiera, app predefinite, tue scorciatoie | `~/.config/hypr/hyprland.lua` |
-| altezza barra, numero di workspace, icone, apertura al passaggio del mouse | `SUPER+I` → Bar |
+| altezza barra, numero di workspace, icone, soglie degli avvisi, apertura al passaggio del mouse | `SUPER+I` → Bar |
 | colori | `SUPER+I` → Appearance: schema fisso `bezel`, o generato dallo sfondo |
 | sfondi | immagini, video e GIF in `~/Pictures/Wallpapers`, poi `SUPER+W` |
 | font e misure | `~/.config/quickshell/bezel/config/Theme.qml` |

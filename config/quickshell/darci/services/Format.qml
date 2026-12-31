@@ -16,7 +16,8 @@ Singleton {
 
     // Bytes: 1536000000 -> "1.5 GB"
     function size(bytes: real): string {
-        return bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
+        return bytes >= 999.5e9 ? `${(bytes / 1e12).toFixed(1)} TB`
+            : bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
     }
 
     // 62 -> "01:02", 3700 -> "1:01:40"

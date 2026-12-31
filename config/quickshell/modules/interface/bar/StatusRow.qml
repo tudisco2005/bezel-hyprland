@@ -101,14 +101,43 @@ Row {
             }
         }
 
-        // Only there while a disk is at least 90% full
-        PanelItem {
-            id: disk
-            name: "disk"
-            visible: Disks.full.length > 0
-            readonly property color tone: Theme.filling(Disks.urgency(Disks.fullest?.percent ?? 0))
-            Glyph { height: parent.height; text: "󰋊"; color: disk.tone }
-            Numeral { height: parent.height; text: `${Math.floor(Disks.fullest?.percent ?? 0)}%`; color: disk.tone }
+        // Disk, processor, graphics card and memory, only while they are above their limit: a group of its own,
+        // with a border around it
+        Item {
+            visible: Alerts.ids.length > 0
+            width: alerts.width + 14
+            height: parent.height
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: alerts.width
+                height: Theme.itemHeight
+                radius: 8
+                color: Theme.whisper
+                border.width: 1
+                border.color: Theme.mix(Theme.ink, Theme.tint, 0.38)
+            }
+            Row {
+                id: alerts
+                height: parent.height
+                leftPadding: 3
+                rightPadding: 3
+
+                Repeater {
+                    // by name, so that an icon stays the same one while its number changes
+                    model: ScriptModel { values: Alerts.ids }
+                    PanelItem {
+                        id: alert
+                        required property string modelData
+                        readonly property var state: Alerts.find(modelData)
+                        readonly property color tone: Theme.alarm(state?.value ?? 0, state?.limit ?? 0)
+                        name: state?.panel ?? ""
+                        open: name === "disk" && root.panel === "disk"
+                        Glyph { height: parent.height; text: alert.state?.icon ?? ""; font.pixelSize: 14; color: alert.tone }
+                        Numeral { height: parent.height; text: `${Math.floor(alert.state?.value ?? 0)}%`; font.pixelSize: 12; color: alert.tone }
+                    }
+                }
+            }
         }
 
         // Keeps the screen on while it is lit

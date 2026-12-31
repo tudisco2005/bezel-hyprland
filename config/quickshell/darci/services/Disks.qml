@@ -3,20 +3,15 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
-// How full the disks are. Fixed ones only: a stick or a camera that is full is nobody's problem.
+// How full the disks are, USB sticks and external ones too
 Singleton {
     id: root
 
-    readonly property int limit: 90             // percent, from here on the bar warns
-    property var disks: []                      // [{ mount, size, free, percent }], bytes, fullest first
-    readonly property var full: disks.filter(d => d.percent >= limit)
-    readonly property var fullest: disks[0] ?? null
-
-    // Yellow at the limit, red when there is nothing left
-    function urgency(percent: real): real {
-        return Math.max(0, Math.min(1, (percent - limit) / (99 - limit)));
-    }
+    readonly property int limit: Config.runtime.bar.alerts.disk     // percent, from here on the bar warns
+    property var disks: []                      // [{ mount, name, stick, size, free, percent }], bytes, fullest first
+    readonly property var full: disks.filter(d => limit < 100 && d.percent >= limit)
 
     function refresh(): void {
         df.running = true;
@@ -31,15 +26,18 @@ Singleton {
                 for (const line of text.trim().split("\n").slice(1)) {
                     const m = line.match(/^(\S+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\/.*)$/);
                     if (!m || !m[1].startsWith("/dev/") || /^(squashfs|erofs|iso9660|udf)$/.test(m[2])
-                            || /^\/(boot|efi|run|snap|var\/lib\/(docker|containers|flatpak))(\/|$)/.test(m[6]))
+                            || /^\/(boot|efi|run(?!\/media\/)|snap|var\/lib\/(docker|containers|flatpak))(\/|$)/.test(m[6]))
                         continue;
                     // The subvolumes of a btrfs disk are all the same space: the shortest path stands for it
                     if (found[m[1]] && found[m[1]].mount.length <= m[6].length)
                         continue;
                     const [size, used, free] = [Number(m[3]), Number(m[4]), Number(m[5])];
                     // like df: what only root may use does not count as free
-                    if (used + free > 0)
-                        found[m[1]] = { mount: m[6], size, free, percent: 100 * used / (used + free) };
+                    if (used + free === 0)
+                        continue;
+                    const stick = /^(\/run)?\/media\//.test(m[6]);     // where file managers put what is plugged in
+                    const name = m[6] === "/" ? "System" : stick ? m[6].split("/").pop() : m[6];
+                    found[m[1]] = { mount: m[6], name, stick, size, free, percent: 100 * used / (used + free) };
                 }
                 const next = Object.values(found).sort((a, b) => b.percent - a.percent);
                 if (JSON.stringify(next) !== JSON.stringify(root.disks))
@@ -49,7 +47,7 @@ Singleton {
     }
     Timer {
         // more often once it is getting tight, so that the icon goes away soon after cleaning up
-        interval: root.full.length > 0 ? 10000 : 60000
+        interval: root.full.length > 0 ? 10000 : 30000
         running: true
         repeat: true
         triggeredOnStart: true

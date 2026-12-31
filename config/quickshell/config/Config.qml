@@ -265,6 +265,12 @@ Singleton {
                 property int radius: Appearance.rounding.large
                 property int margins: Appearance.margin.normal
                 property int density: 36
+                property JsonObject alerts: JsonObject { // percent from which the bar warns (darci/services/Alerts.qml), 100 = never
+                    property int disk: 90
+                    property int memory: 90
+                    property int cpu: 90
+                    property int gpu: 90
+                }
                 property JsonObject modules: JsonObject {
                     property color paddingColor: Appearance.m3colors.m3surfaceContainer
                     property int radius: Appearance.rounding.normal

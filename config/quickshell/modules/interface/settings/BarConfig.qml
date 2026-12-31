@@ -58,4 +58,46 @@ ContentMenu {
             prefField: "bar.modules.statusIcons.privacyDotsEnabled"
         }
     }
+    ContentCard {
+        StyledText { text: "Alerts"; font.pixelSize: Metrics.fontSize(20); font.bold: true }
+        StyledText {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: "Percent from which each one appears in the bar, yellow and then redder. 100: never."
+            font.pixelSize: Metrics.fontSize(12)
+            opacity: 0.7
+        }
+        NumberStepper {
+            label: "Disk"
+            description: "Space used, on internal disks and USB sticks."
+            prefField: "bar.alerts.disk"
+            minimum: 50
+            maximum: 100
+            step: 5
+        }
+        NumberStepper {
+            label: "Memory"
+            description: "RAM in use."
+            prefField: "bar.alerts.memory"
+            minimum: 50
+            maximum: 100
+            step: 5
+        }
+        NumberStepper {
+            label: "CPU"
+            description: "Average of the last 6 seconds."
+            prefField: "bar.alerts.cpu"
+            minimum: 50
+            maximum: 100
+            step: 5
+        }
+        NumberStepper {
+            label: "GPU"
+            description: "Checked every 10 seconds, where the graphics card tells."
+            prefField: "bar.alerts.gpu"
+            minimum: 50
+            maximum: 100
+            step: 5
+        }
+    }
 }

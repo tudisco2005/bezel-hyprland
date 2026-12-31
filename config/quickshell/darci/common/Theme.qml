@@ -47,9 +47,9 @@ Singleton {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
     }
 
-    // Colour of a disk that is filling up, 0 to 1: yellow, then redder and redder
-    function filling(urgency: real): color {
-        return mix(yellow, danger, urgency);
+    // Colour of something that is above its limit, in percent: yellow at the limit, then redder and redder
+    function alarm(value: real, limit: real): color {
+        return mix(yellow, danger, limit >= 99 ? 1 : Math.max(0, Math.min(1, (value - limit) / (99 - limit))));
     }
 
     // Colour of a temperature, from how near it is to its limit: cyan while cool, amber when warm, red near the limit
