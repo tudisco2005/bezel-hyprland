@@ -73,7 +73,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | app in primo piano | tempo d'uso per app | |
 | | workspace con le icone delle app aperte | va al workspace | destro: mappa · rotella: successivo/precedente |
 | Centro | data, ora e meteo attuale | calendario e previsioni | |
-| Destra | musica (se c'è) | pannello media, equalizzatore | destro: pausa |
+| Destra | musica (se c'è) | pannello media; l'equalizzatore si apre dalla riga in fondo | destro: pausa |
 | | pallini privacy (se serve) | | passaci sopra: quali app |
 | | tazza | lo schermo resta acceso | |
 | | campanella | notifiche | destro: non disturbare |

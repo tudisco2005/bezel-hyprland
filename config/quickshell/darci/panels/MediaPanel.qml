@@ -4,19 +4,23 @@ import Quickshell.Widgets
 import qs.darci.common
 import qs.darci.services
 
-// The record that is playing, and the equalizer for everything that plays
+// The record that is playing. The equalizer, for everything that plays, unfolds from the row below it
 ColumnLayout {
     id: root
 
     readonly property var player: Media.player
     readonly property bool timed: (player?.lengthSupported ?? false) && player.length > 0 && player.length < 86400
 
+    property bool equalizing: false     // folded every time the panel opens
+
     spacing: 0
 
-    Component.onCompleted: Spectrum.wanted = true
+    // what is playing ripples along the faders: nobody looks while they are folded
+    onEqualizingChanged: Spectrum.wanted = equalizing
     Component.onDestruction: Spectrum.wanted = false
 
     RowLayout {
+        Layout.minimumWidth: 500        // as wide folded as unfolded
         spacing: 24
 
         // Turns while the music plays
@@ -230,18 +234,52 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.topMargin: 18
-        Layout.bottomMargin: 14
+        Layout.bottomMargin: 6
         implicitHeight: 1
         color: Theme.hairline
     }
 
-    RowLayout {
+    MouseArea {
+        id: fold
         Layout.fillWidth: true
-        Numeral { Layout.fillWidth: true; text: "Equalizer"; font.pixelSize: 15 }
-        Label { text: Equalizer.preset; color: Equalizer.active ? Theme.water : Theme.dim }
+        Layout.bottomMargin: root.equalizing ? 0 : -8
+        implicitHeight: 36
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.equalizing = !root.equalizing
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.leftMargin: -10
+            anchors.rightMargin: -10
+            radius: 10
+            color: Theme.raise
+            opacity: fold.containsMouse ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 120 } }
+        }
+        Row {
+            height: parent.height
+            spacing: 9
+            Glyph { height: parent.height; text: "󰺢"; color: Equalizer.active ? Theme.water : Theme.dim }
+            Label { height: parent.height; text: "Equalizer" }
+        }
+        Row {
+            anchors.right: parent.right
+            height: parent.height
+            spacing: 9
+            Label { height: parent.height; text: Equalizer.preset; color: Equalizer.active ? Theme.water : Theme.dim }
+            Glyph {
+                height: parent.height
+                text: "󰅀"
+                color: Theme.dim
+                rotation: root.equalizing ? 180 : 0
+                Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            }
+        }
     }
 
     Faders {
+        visible: root.equalizing
         Layout.topMargin: 8
         Layout.fillWidth: true
         implicitWidth: 500
@@ -250,6 +288,7 @@ ColumnLayout {
 
     Grid {
         id: presets
+        visible: root.equalizing
         Layout.topMargin: 12
         columns: 4
         spacing: 8
