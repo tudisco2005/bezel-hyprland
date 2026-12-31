@@ -81,7 +81,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | traffico: le frecce si accendono quando qualcosa scende o sale | grafici di download e upload, programmi che stanno usando la rete | |
 | | audio | volume, uscita, microfono | rotella: volume · destro: muto |
 | | temperatura: azzurro, ambra o rosso secondo il componente più vicino al suo limite | tutti i sensori, ventole e loro velocità | |
-| | batteria: percentuale e spina se è collegata (senza batteria, solo la spina) | tempo rimasto, andamento della carica, profilo energetico, luminosità, consumi di CPU, GPU, RAM, disco e rete | |
+| | batteria: percentuale e spina se è collegata (sui PC senza batteria è piena e senza numero) | tempo rimasto, andamento della carica, profilo energetico, luminosità, consumi di CPU, GPU, RAM, disco e rete | |
 | | spegnimento, sempre in fondo | blocca, sospendi, esci, riavvia, spegni | gli ultimi tre vanno tenuti premuti |
 
 Pallini: **verde** microfono, **arancione** fotocamera, **blu** posizione, **viola** condivisione dello schermo.

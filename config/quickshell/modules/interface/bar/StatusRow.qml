@@ -174,7 +174,7 @@ Row {
             Numeral { height: parent.height; visible: Heat.level > 0.8; text: `${Math.round(Heat.hottest?.temp ?? 0)}°`; color: parent.parent.tone }
         }
 
-        // Power: charge of every battery, and a plug while it is on the mains (only the plug without a battery).
+        // Power: charge of every battery, and a plug while it is on the mains (full and without a number on a machine that has no battery).
         // The panel has the power profile, the time left and what is using the power
         PanelItem {
             name: "battery"
@@ -183,9 +183,9 @@ Row {
                 visible: Battery.plugged || !Battery.present
                 text: Battery.plugIcon
                 font.pixelSize: 14
-                color: Battery.present ? Theme.water : Theme.text
+                color: Theme.water
             }
-            BatteryCell { visible: Battery.present; anchors.verticalCenter: parent.verticalCenter }
+            BatteryCell { anchors.verticalCenter: parent.verticalCenter; percent: Battery.present ? Battery.percent : 100 }
             Numeral {
                 height: parent.height
                 visible: Battery.present
