@@ -183,6 +183,7 @@ Una cartella dentro `~/Pictures/Wallpapers` è uno sfondo che cambia con l'ora. 
 L'elenco completo dei pacchetti è in `packages/`.
 
 - **Prompt** (starship): due righe, con utente, cartella e stato di git (`?` nuovi, `+` pronti, `!` modificati, `»` rinominati, `✘` eliminati, `$` da parte, `⇡⇣` commit da inviare o ricevere). La durata dei comandi oltre i 2 secondi compare su una riga a parte, in mezzo; a destra il codice d'errore e l'ora, tranne in bash, che non ha una parte destra. Si modifica in `~/.config/starship.toml`.
+- **fastfetch**: il logo è quello grande da 120 colonne in su, quello piccolo nelle finestre più strette.
 - **LazyVim**: `Spazio` mostra tutti i comandi. I tuoi plugin vanno in `~/.config/nvim/lua/plugins/`. Al primo avvio scarica ancora qualche strumento.
 
 - **undo**: annulla quello che l'ultimo comando ha fatto ai file. `rm qualcosa`, poi `undo` su una riga a parte. `undo doctor` controlla che funzioni. Non vede i comandi lanciati con `sudo`.

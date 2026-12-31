@@ -285,6 +285,15 @@ fetch_tool() {  # download the file for this machine into $1, checked
     echo "$1/${url##*/}"
 }
 
+if [[ " ${CHOSEN[*]} " == *" fastfetch "* ]]; then
+    step "fastfetch"
+    # the large logo and the boxes need 120 columns: the small one in a narrower window. fastfetch cannot choose by itself
+    posix='fastfetch() { if [ $# -eq 0 ] && [ "$(tput cols)" -lt 120 ]; then command fastfetch --logo-type small --logo-padding-top 7; else command fastfetch "$@"; fi; }'
+    add_hook "fastfetch logo" "$posix" "$posix" \
+        'function fastfetch; if test (count $argv) -eq 0 -a "$COLUMNS" -lt 120; command fastfetch --logo-type small --logo-padding-top 7; else; command fastfetch $argv; end; end'
+    info "large logo in wide windows, small in the others"
+fi
+
 if [[ " ${CHOSEN[*]} " == *" starship "* ]]; then
     step "Prompt"
     # zsh: powerlevel10k, that the configuration of CachyOS starts, has to go first

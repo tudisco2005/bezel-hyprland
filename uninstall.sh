@@ -124,6 +124,7 @@ fi
 # ---------- programs from GitHub ----------
 remove_hook "undo hook"
 remove_hook prompt
+remove_hook "fastfetch logo"
 [ -f "$STATE/usbtree" ] && sudo rm -f /usr/local/bin/usbtree && info "usbtree removed"
 
 if [ -f "$STATE/hyprmod" ]; then
