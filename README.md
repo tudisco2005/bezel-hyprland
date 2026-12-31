@@ -75,6 +75,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | Centro | data, ora e meteo attuale | calendario e previsioni | |
 | Destra | musica (se c'è) | pannello media; l'equalizzatore si apre dalla riga in fondo | destro: pausa |
 | | pallini privacy (se serve) | | passaci sopra: quali app |
+| | disco, solo oltre il 90%: giallo, poi sempre più rosso | spazio libero su ogni disco | sparisce quando torni sotto |
 | | tazza | lo schermo resta acceso | |
 | | campanella | notifiche | destro: non disturbare |
 | | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come le icone sotto |

@@ -182,6 +182,12 @@ PanelWindow {
         content: Component { TrafficPanel {} }
     }
     Drop {
+        name: "disk"
+        bar: bar
+        side: Qt.AlignRight
+        content: Component { DiskPanel {} }
+    }
+    Drop {
         name: "heat"
         bar: bar
         side: Qt.AlignRight

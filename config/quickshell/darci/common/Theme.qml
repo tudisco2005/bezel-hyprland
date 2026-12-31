@@ -41,10 +41,19 @@ Singleton {
     readonly property color water: Bezel.Base.secondary     // levels, on, flowing
     readonly property color amber: Bezel.Base.warning       // warning, light
     readonly property color danger: Bezel.Base.error
+    readonly property color yellow: "#f2d14b"               // the amber of the theme is too near to the red
+
+    function mix(a: color, b: color, t: real): color {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
+
+    // Colour of a disk that is filling up, 0 to 1: yellow, then redder and redder
+    function filling(urgency: real): color {
+        return mix(yellow, danger, urgency);
+    }
 
     // Colour of a temperature, from how near it is to its limit: cyan while cool, amber when warm, red near the limit
     function heat(level: real): color {
-        const mix = (a, b, t) => Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
         return level < 0.7 ? mix(water, peak, Math.max(0, (level - 0.45) / 0.25))
                            : mix(peak, danger, Math.min(1, (level - 0.7) / 0.2));
     }

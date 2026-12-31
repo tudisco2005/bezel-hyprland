@@ -101,6 +101,16 @@ Row {
             }
         }
 
+        // Only there while a disk is at least 90% full
+        PanelItem {
+            id: disk
+            name: "disk"
+            visible: Disks.full.length > 0
+            readonly property color tone: Theme.filling(Disks.urgency(Disks.fullest?.percent ?? 0))
+            Glyph { height: parent.height; text: "󰋊"; color: disk.tone }
+            Numeral { height: parent.height; text: `${Math.floor(Disks.fullest?.percent ?? 0)}%`; color: disk.tone }
+        }
+
         // Keeps the screen on while it is lit
         BarItem {
             padding: 6
