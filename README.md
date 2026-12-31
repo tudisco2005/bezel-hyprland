@@ -78,7 +78,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | tazza | lo schermo resta acceso | |
 | | campanella | notifiche | destro: non disturbare |
 | | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come le icone sotto |
-| | traffico: le frecce si accendono quando qualcosa scende o sale | grafici di download e upload, processi che stanno usando la rete, con il PID | |
+| | traffico: freccia giù azzurra durante un download, freccia su ambra durante un upload, grigie a riposo | grafici di download e upload, processi che stanno usando la rete, con il PID | |
 | | audio | volume, uscita, microfono | rotella: volume · destro: muto |
 | | temperatura: azzurro, ambra o rosso secondo il componente più vicino al suo limite | tutti i sensori, ventole e loro velocità | |
 | | batteria: percentuale e spina se è collegata (sui PC senza batteria è piena e senza numero) | tempo rimasto, andamento della carica, profilo energetico, luminosità, consumi di CPU, GPU, RAM, disco e rete | |

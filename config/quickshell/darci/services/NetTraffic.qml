@@ -14,6 +14,10 @@ Singleton {
 
     property real down: 0                       // bytes per second
     property real up: 0
+    // Something is really coming in or going out: more than the odd packet, and more than the receipts
+    // that every transfer sends the other way (about 2% of it)
+    readonly property bool downloading: down > 1000 && down > up * 0.03
+    readonly property bool uploading: up > 1000 && up > down * 0.03
     property list<real> downHistory: []
     property list<real> upHistory: []
     property real totalDown: 0                  // bytes since the machine was started

@@ -150,12 +150,12 @@ Row {
             }
         }
 
-        // Traffic: each arrow is lit while something comes in or goes out
+        // Traffic: the arrow down is cyan while something comes in, the arrow up amber while something goes out
         PanelItem {
             name: "traffic"
-            spacing: -3
-            Glyph { height: parent.height; text: "󰁅"; font.pixelSize: 14; color: NetTraffic.down > 20000 ? Theme.water : Theme.dim }
-            Glyph { height: parent.height; text: "󰁝"; font.pixelSize: 14; color: NetTraffic.up > 20000 ? Theme.peak : Theme.dim }
+            spacing: -1
+            Glyph { height: parent.height; text: "󰁅"; font.pixelSize: 14; color: NetTraffic.downloading ? Theme.water : Theme.faint }
+            Glyph { height: parent.height; text: "󰁝"; font.pixelSize: 14; color: NetTraffic.uploading ? Theme.peak : Theme.faint }
         }
 
         PanelItem {
