@@ -100,7 +100,12 @@ if [ -f "$STATE/greeter" ]; then
 fi
 
 # ---------- services behind the bar panels ----------
-[ -f "$STATE/nettraffic" ] && remove_socket bezel-nettraffic && info "traffic service removed"
+if [ -f "$STATE/nettraffic" ]; then
+    remove_socket bezel-nettraffic
+    sudo rm -f /usr/local/lib/bezel-nucleus/bezel-nettraffic
+    sudo rmdir /usr/local/lib/bezel-nucleus 2>/dev/null || true
+    info "traffic service removed"
+fi
 if [ -f "$STATE/acer" ]; then
     remove_socket bezel-fans        # stopping it gives the fans back to the laptop
     sudo rm -rf /usr/local/lib/bezel-nucleus

@@ -78,7 +78,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | tazza | lo schermo resta acceso | |
 | | campanella | notifiche | destro: non disturbare |
 | | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come le icone sotto |
-| | traffico: le frecce si accendono quando qualcosa scende o sale | grafici di download e upload, programmi che stanno usando la rete | |
+| | traffico: le frecce si accendono quando qualcosa scende o sale | grafici di download e upload, processi che stanno usando la rete, con il PID | |
 | | audio | volume, uscita, microfono | rotella: volume · destro: muto |
 | | temperatura: azzurro, ambra o rosso secondo il componente più vicino al suo limite | tutti i sensori, ventole e loro velocità | |
 | | batteria: percentuale e spina se è collegata (sui PC senza batteria è piena e senza numero) | tempo rimasto, andamento della carica, profilo energetico, luminosità, consumi di CPU, GPU, RAM, disco e rete | |
@@ -97,7 +97,7 @@ Consumi: il pannello della batteria mostra solo quello che il PC comunica.
   ```
 - **Andamento della batteria**: si riempie da quando installi la shell, un punto ogni due minuti, fino a 24 ore.
 
-Traffico: i grafici coprono gli ultimi 5 minuti. L'elenco dei programmi richiede il componente `nettraffic`: un piccolo servizio che fa girare `bandwhich` solo mentre il pannello è aperto, con un utente senza altri permessi. Passa alla barra nomi e velocità, mai il contenuto. Vale quindi per il traffico del momento, non per quello passato.
+Traffico: i grafici coprono gli ultimi 5 minuti. L'elenco dei programmi richiede il componente `nettraffic`: un piccolo servizio che fa girare `bandwhich` solo mentre il pannello è aperto, con un utente senza altri permessi. Passa alla barra nome, PID e velocità di ogni processo, mai il contenuto. Il PID è `–` quando la connessione si è già chiusa. Vale quindi per il traffico del momento, non per quello passato.
 
 Meteo: la città è quella del fuso orario; clicca il nome nel pannello per cambiarla.
 

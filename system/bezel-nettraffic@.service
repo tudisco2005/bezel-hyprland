@@ -4,7 +4,7 @@ Description=Network traffic per program for bezel-nucleus
 CollectMode=inactive-or-failed
 
 [Service]
-ExecStart=/usr/bin/bandwhich --raw --no-resolve --connections
+ExecStart=/usr/local/lib/bezel-nucleus/bezel-nettraffic
 StandardInput=null
 StandardOutput=socket
 StandardError=null

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Output of bandwhich with the process id added, that it does not tell:
+connection: <time> <card>:port => address:port (tcp) up/down Bps: 12/345 process: "firefox" pid: 1234
+Started by bezel-nettraffic.socket while the traffic panel is open."""
+import os
+import re
+import subprocess
+
+CONNECTION = re.compile(r'^connection: <\d+> <.+?>:(\d+) => (\S+) \((\w+)\) .* process: "(.*)"$')
+
+
+def sockets():
+    """{(protocol, local port): [(remote, [(program, pid), ...]), ...]} of every open socket"""
+    found = {}
+    try:
+        out = subprocess.run(["ss", "-Htunap"], capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.SubprocessError):
+        return found
+    for line in out.splitlines():
+        f = line.split(None, 6)
+        users = re.findall(r'\("([^"]*)",pid=(\d+)', f[6]) if len(f) > 6 else []
+        if users:
+            found.setdefault((f[0], f[4].rpartition(":")[2]), []).append(
+                (f[5].replace("[::ffff:", "").replace("[", "").replace("]", ""), [(name, int(pid)) for name, pid in users]))
+    return found
+
+
+def owner(table, protocol, port, remote, program):
+    """The process of a connection. Children can share a socket with their parent: the first of that name counts"""
+    candidates = table.get((protocol, port), [])
+    remote = remote.replace("[", "").replace("]", "")
+    exact = [users for address, users in candidates if address == remote]
+    users = [u for group in exact or [users for _, users in candidates] for u in group]
+    pids = [pid for name, pid in users if name == program] or [pid for _, pid in users]
+    return min(pids) if pids else None
+
+
+def relay(lines):
+    table = None
+    for line in lines:
+        line = line.rstrip("\n")
+        if line.startswith("Refreshing"):
+            table = None        # asked again at the first connection of every reading
+        match = CONNECTION.match(line)
+        if match:
+            table = sockets() if table is None else table
+            port, remote, protocol, program = match.groups()
+            pid = owner(table, protocol, port, remote, program) if program != "<UNKNOWN>" else None
+            if pid:
+                line += f" pid: {pid}"
+        print(line, flush=True)
+
+
+def main():
+    traffic = subprocess.Popen(["bandwhich", "--raw", "--no-resolve", "--connections"],
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, bufsize=1)
+    try:
+        relay(traffic.stdout)
+    except (KeyboardInterrupt, BrokenPipeError):    # the panel was closed
+        pass
+    finally:
+        traffic.kill()
+        os._exit(0)     # nothing left to write, and nobody to write it to
+
+
+if __name__ == "__main__":
+    main()

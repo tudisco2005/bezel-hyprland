@@ -8,9 +8,10 @@ import qs.darci.services
 ColumnLayout {
     id: root
 
-    readonly property int contentWidth: 380
+    readonly property int contentWidth: 410
     readonly property int rows: 6
     readonly property int rateWidth: 78
+    readonly property int pidWidth: 62
 
     spacing: 0
 
@@ -51,6 +52,7 @@ ColumnLayout {
         Row {
             anchors.right: parent.right
             height: parent.height
+            Cell { width: root.pidWidth; text: "PID"; color: Theme.dim }
             Cell { text: "󰁅"; font.family: Theme.iconFont; font.pixelSize: 14; color: Theme.water }
             Cell { text: "󰁝"; font.family: Theme.iconFont; font.pixelSize: 14; color: Theme.peak }
         }
@@ -100,7 +102,7 @@ ColumnLayout {
                 Label {
                     x: 26
                     height: parent.height
-                    width: parent.width - 26 - 2 * root.rateWidth - 8
+                    width: parent.width - 26 - 2 * root.rateWidth - root.pidWidth - 4
                     elide: Text.ElideRight
                     text: row.modelData.name || "Unknown"
                     color: row.quiet ? Theme.dim : Theme.text
@@ -108,6 +110,7 @@ ColumnLayout {
                 Row {
                     anchors.right: parent.right
                     height: parent.height
+                    Cell { width: root.pidWidth; text: row.modelData.pid || "–"; font.weight: Font.Normal; color: Theme.dim }
                     Cell { text: Format.rate(row.modelData.down); color: row.modelData.down < 1000 ? Theme.dim : Theme.text }
                     Cell { text: Format.rate(row.modelData.up); color: row.modelData.up < 1000 ? Theme.dim : Theme.text }
                 }

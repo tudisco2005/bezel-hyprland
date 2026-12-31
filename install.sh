@@ -220,6 +220,7 @@ fi
 # ---------- services behind the bar panels ----------
 if [[ " ${CHOSEN[*]} " == *" nettraffic "* && -z $NO_PKGS ]]; then
     step "Traffic of each program"
+    sudo install -D -m 755 "$REPO/system/bezel-nettraffic" /usr/local/lib/bezel-nucleus/bezel-nettraffic
     install_socket bezel-nettraffic && touch "$STATE/nettraffic" && info "ready"
 fi
 

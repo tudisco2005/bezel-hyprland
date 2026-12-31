@@ -1,5 +1,5 @@
 # Traffic of every program, for the traffic panel of the bar. Seeing it takes privileges the shell does not have:
-# this runs bandwhich only while the panel is open, and hands over names and bytes per second, nothing of the content.
+# this runs bandwhich only while the panel is open, and hands over names, process ids and bytes per second, nothing of the content.
 [Unit]
 Description=Network traffic per program for bezel-nucleus
 

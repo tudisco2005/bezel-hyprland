@@ -21,7 +21,7 @@ Singleton {
 
     property bool wanted: false                 // the panel is open
     property bool available: true               // the service answers
-    property var apps: []                       // [{ name, down, up, connections }], busiest first
+    property var apps: []                       // [{ name, pid, down, up, connections }], busiest first; pid 0 when unknown
 
     // ---- The whole machine
 
@@ -63,26 +63,27 @@ Singleton {
         onTriggered: root.measure()
     }
 
-    // ---- Program by program
+    // ---- Process by process
 
-    property var reading: ({})      // the block of lines that is coming in: name -> { down, up, connections }
-    property var owners: ({})       // connection -> program: one that was just closed no longer says whose it was
-    property var known: ({})        // name -> { ..., weight, last }
+    property var reading: ({})      // the block of lines that is coming in: "name pid" -> { name, pid, down, up, connections }
+    property var owners: ({})       // connection -> { name, pid }: one that was just closed no longer says whose it was
+    property var known: ({})        // "name pid" -> { ..., weight, last }
 
     function read(line: string): void {
         if (line.startsWith("Refreshing")) {     // a new reading starts: the one before is complete
             publish();
             return;
         }
-        const m = line.match(/^connection: <\d+> <(.+?)>:(\d+) => (\S+) \((\w+)\) up\/down Bps: (\d+)\/(\d+) process: "(.*)"$/);
+        const m = line.match(/^connection: <\d+> <(.+?)>:(\d+) => (\S+) \((\w+)\) up\/down Bps: (\d+)\/(\d+) process: "(.*)"(?: pid: (\d+))?$/);
         if (!m || m[1] === "lo")    // programs of this machine talking to each other
             return;
         const key = [m[1], m[2], m[3], m[4]].join(" ");
         if (m[7] !== "<UNKNOWN>")
-            owners[key] = m[7];
-        const name = owners[key] ?? "";
-        const app = reading[name] ?? { down: 0, up: 0, connections: 0 };
-        reading[name] = app;
+            owners[key] = { name: m[7], pid: Number(m[8] ?? owners[key]?.pid ?? 0) };
+        const { name, pid } = owners[key] ?? { name: "", pid: 0 };
+        const id = `${name} ${pid}`;
+        const app = reading[id] ?? { name, pid, down: 0, up: 0, connections: 0 };
+        reading[id] = app;
         app.up += Number(m[5]);
         app.down += Number(m[6]);
         app.connections++;
@@ -91,13 +92,14 @@ Singleton {
     function publish(): void {
         const next = {};
         const at = Date.now();
-        for (const name of new Set([...Object.keys(known), ...Object.keys(reading)])) {
-            const now = reading[name] ?? { down: 0, up: 0, connections: 0 };
-            const before = known[name] ?? { weight: now.down + now.up, last: at };
-            const last = now.down + now.up > 0 ? at : before.last;
+        for (const id of new Set([...Object.keys(known), ...Object.keys(reading)])) {
+            const before = known[id];
+            const now = reading[id] ?? { name: before.name, pid: before.pid, down: 0, up: 0, connections: 0 };
+            const rate = now.down + now.up;
+            const last = rate > 0 || !before ? at : before.last;
             // Quiet ones stay for a few seconds, and the order follows an average: otherwise the list would jump about
             if (at - last < 8000)
-                next[name] = Object.assign({ name, last, weight: before.weight * 0.7 + (now.down + now.up) * 0.3 }, now);
+                next[id] = Object.assign({ last, weight: (before?.weight ?? rate) * 0.7 + rate * 0.3 }, now);
         }
         known = next;
         reading = {};
