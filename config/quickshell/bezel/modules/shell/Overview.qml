@@ -2,6 +2,7 @@
 // Workspaces on top (layout with window icons), in the middle the windows of the current
 // workspace with the capture taken on opening (one per window, covered ones too: Ui.openOverview): they start from their real position and move into a grid.
 // Click a window = focus · middle click = close it · drag it onto a workspace = move it
+// The miniatures on top can be dragged too, onto another workspace or down onto the current one
 // Click a workspace = go · keys: ←→ pick window · Enter focus · 1..9 workspace · Esc close.
 import QtQuick
 import Quickshell
@@ -32,10 +33,13 @@ PanelWindow {
     readonly property real monH: mon ? mon.height / mon.scale : 960
     readonly property var activeWs: Hyprland.focusedWorkspace
 
+    // the ones in use and an empty one after them, to take a window there
+    readonly property int count: Math.min(10, Math.max(Workspaces.count, Workspaces.activeId) + 1)
+
     // ---------- sizes ----------
     readonly property int stripTop: 20
     readonly property int bandH: stripTop + cardH + 34     // workspace band (background + line below)
-    readonly property int cardH: Math.min(96, Math.floor(((width - 120 - (Workspaces.count - 1) * cardGap) / Workspaces.count) * monH / monW))
+    readonly property int cardH: Math.min(96, Math.floor(((width - 120 - (win.count - 1) * cardGap) / win.count) * monH / monW))
     readonly property real cardW: cardH * monW / monH
     readonly property int cardGap: 16
     // window area in the middle
@@ -70,7 +74,10 @@ PanelWindow {
     Timer { id: goLater; interval: 40; onTriggered: { Workspaces.go(win.pendingWs); Ui.close(); } }
     function focusWindow(t) { chosen = t; Hyprland.dispatch(`hl.dsp.focus({ window = "address:${addr(t)}" })`); Ui.close(); }
     function closeWindow(t) { Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${addr(t)}" })`); refresh.restart(); }
+    // positions are those of the moment it was opened, until a window is moved
+    property bool stale: false
     function moveWindow(t, id) {
+        stale = true;
         Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${id}, follow = false, window = "address:${addr(t)}" })`);
         refresh.restart();
     }
@@ -87,7 +94,7 @@ PanelWindow {
 
     // real window position on screen (monitor-local coordinates)
     function real(t) {
-        const o = Ui.overviewGeo[addr(t)] ?? t.lastIpcObject ?? {};
+        const o = (stale ? t.lastIpcObject : Ui.overviewGeo[addr(t)]) ?? Ui.overviewGeo[addr(t)] ?? t.lastIpcObject ?? {};
         const m = t.workspace?.monitor;
         return Qt.rect((o.at?.[0] ?? 0) - (m?.x ?? 0), (o.at?.[1] ?? 0) - (m?.y ?? 0), o.size?.[0] ?? 0, o.size?.[1] ?? 0);
     }
@@ -161,7 +168,7 @@ PanelWindow {
 
         Repeater {
             id: cards
-            model: Workspaces.count
+            model: win.count
             Item {
                 id: card
                 required property int index
@@ -190,6 +197,7 @@ PanelWindow {
                     }
                     // workspace windows in miniature: capture, or icon if missing
                     Repeater {
+                        id: minis
                         // draw order: covered first, then visible, floating on top
                         model: (card.ws?.toplevels.values ?? []).slice().sort((a, b) => win.layer(a) - win.layer(b))
                         Item {
@@ -199,22 +207,31 @@ PanelWindow {
                             readonly property real k: win.cardW / win.monW
                             x: r.x * k; y: r.y * k; width: r.width * k; height: r.height * k
                             visible: width > 0 && height > 0
+                            opacity: win.dragged?.toplevel === modelData ? 0.3 : 1
                             clip: true
                             RRect { anchors.fill: parent; radius: 3; antialiasing: true; color: Theme.c.cell }
                             Image {
                                 id: miniShot
                                 anchors.fill: parent
                                 source: win.shot(mini.modelData)
+                    fillMode: win.stale ? Image.PreserveAspectCrop : Image.Stretch     // a window that was moved has another shape now
                                 sourceSize.width: 240
                                 cache: false
                                 smooth: true
                                 asynchronous: true
                             }
-                            IconImage {
-                                visible: miniShot.status !== Image.Ready
+                            RRect {
+                                visible: miniIcon.visible
                                 anchors.centerIn: parent
-                                implicitSize: Math.min(22, parent.height * 0.6, parent.width * 0.6)
-                                source: Workspaces.icon(mini.modelData.wayland?.appId ?? mini.modelData.lastIpcObject?.class ?? "")
+                                width: miniIcon.implicitSize + 8; height: width; radius: 7; antialiasing: true
+                                color: Theme.c.panel; opacity: 0.82
+                            }
+                            IconImage {
+                                id: miniIcon
+                                visible: String(source) !== ""
+                                anchors.centerIn: parent
+                                implicitSize: Math.min(24, parent.height * 0.6, parent.width * 0.6)
+                                source: Workspaces.icon(Workspaces.appClass(mini.modelData)) || Quickshell.iconPath("application-x-executable", true)
                             }
                         }
                     }
@@ -228,8 +245,31 @@ PanelWindow {
                         id: cardArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: win.go(card.wsId)
+                        cursorShape: win.dragged ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                        property point start
+                        property var held: null     // miniature under the button
+                        function at(x, y) {
+                            for (let i = minis.count - 1; i >= 0; i--) {
+                                const m = minis.itemAt(i);
+                                if (m?.visible && x >= m.x && y >= m.y && x < m.x + m.width && y < m.y + m.height) return m.modelData;
+                            }
+                            return null;
+                        }
+                        onPressed: mouse => { start = Qt.point(mouse.x, mouse.y); held = at(mouse.x, mouse.y); }
+                        onPositionChanged: mouse => {
+                            if (!pressed || !held) return;
+                            if (!win.dragged && Math.hypot(mouse.x - start.x, mouse.y - start.y) > 6)
+                                win.dragged = { toplevel: held, icon: Workspaces.icon(Workspaces.appClass(held)), title: held.title };
+                            if (win.dragged) win.dragPos = mapToItem(null, mouse.x, mouse.y);
+                        }
+                        onReleased: mouse => {
+                            if (!win.dragged) { if (containsMouse) win.go(card.wsId); return; }
+                            const p = mapToItem(null, mouse.x, mouse.y);
+                            const id = win.wsAt(p) || (p.y > win.bandH ? Workspaces.activeId : 0);
+                            if (id && id !== card.wsId) win.moveWindow(win.dragged.toplevel, id);
+                            win.dragged = null;
+                        }
+                        onCanceled: win.dragged = null
                     }
                 }
                 Txt {
@@ -298,6 +338,7 @@ PanelWindow {
                     readonly property bool hasContent: status === Image.Ready
                     anchors.fill: parent
                     source: win.shot(tile.modelData)
+                    fillMode: win.stale ? Image.PreserveAspectCrop : Image.Stretch     // a window that was moved has another shape now
                     // decoded once at the size it has in the grid (logical px, Qt applies the scale):
                     // the software renderer scales without mipmaps, so a bigger or smaller source looks grainy or blurry
                     sourceSize.width: Math.ceil(tile.to.width)
@@ -389,7 +430,7 @@ PanelWindow {
             else if ((k === Qt.Key_Return || k === Qt.Key_Enter) && n) win.focusWindow(win.wins[Math.min(win.current, n - 1)]);
             else if (k === Qt.Key_Left || k === Qt.Key_Up) win.keyboard = true, win.current = Math.max(0, win.current - 1);
             else if (k === Qt.Key_Right || k === Qt.Key_Down || k === Qt.Key_Tab) win.keyboard = true, win.current = n ? (win.current + 1) % n : 0;
-            else if (k >= Qt.Key_1 && k <= Qt.Key_9 && k - Qt.Key_0 <= Workspaces.count) win.go(k - Qt.Key_0);
+            else if (k >= Qt.Key_1 && k <= Qt.Key_9 && k - Qt.Key_0 <= win.count) win.go(k - Qt.Key_0);
             else return;
             event.accepted = true;
         }
