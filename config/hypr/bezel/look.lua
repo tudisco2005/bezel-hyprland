@@ -29,7 +29,7 @@ return function(o)
             active_opacity   = 1.0,
             inactive_opacity = 1.0,
             dim_inactive     = true,
-            dim_strength     = 0.12,   -- just a little: the line around it already tells which window is focused
+            dim_strength     = 0.10,   -- just a little: the line around it already tells which window is focused
             dim_special      = 0.45,   -- scratchpad (SUPER+S): dimmed background, focus on the popup
 
             -- short, sharp shadow to lift windows off the wallpaper
