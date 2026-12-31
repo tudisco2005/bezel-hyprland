@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Fan speed of Acer Nitro laptops for the temperature panel of bezel-nucleus. Runs as root, started by its socket.
+
+One command per line, in JSON; the answer is the state, that is also sent when it changes by itself:
+  {"mode": "auto"}                          the laptop decides, as without this program
+  {"mode": "max"}                           full speed
+  {"mode": "manual", "cpu": 60, "gpu": 50}  percent, never below 30
+  {}                                        only ask
+
+What it guarantees:
+- at 92 °C, twice in a row, the fans go to full speed in manual mode too, until it is 10 °C cooler for 15 seconds
+- the choice is written again when the laptop drops it, as it does when the power profile changes
+- when it ends, however that happens, the fans go back to automatic (ExecStopPost in bezel-fans.service)
+It ends by itself in automatic mode, when nobody is connected."""
+import glob
+import json
+import os
+import selectors
+import socket
+import sys
+import time
+
+SYS = "/sys"
+LOWEST, HOT, COOL, COOL_FOR = 30, 92, 82, 15
+FULL, MANUAL, AUTO = 0, 1, 2     # pwmN_enable of the kernel
+
+
+def read(path):
+    try:
+        with open(path) as f:
+            return int(f.read())
+    except (OSError, ValueError):
+        return None
+
+
+def write(path, value):
+    try:
+        with open(path, "w") as f:
+            f.write(str(value))
+        return True
+    except OSError as e:
+        print(f"{path}: {e}", file=sys.stderr, flush=True)
+        return False
+
+
+def controller():
+    for hwmon in glob.glob(f"{SYS}/class/hwmon/hwmon*"):
+        try:
+            with open(f"{hwmon}/name") as f:
+                if f.read().strip() == "acer" and os.path.exists(f"{hwmon}/pwm1_enable"):
+                    return hwmon
+        except OSError:
+            pass
+    return None
+
+
+def hottest():
+    """Processor and graphics card, from the laptop's controller and from the processor itself"""
+    temps = []
+    for hwmon in glob.glob(f"{SYS}/class/hwmon/hwmon*"):
+        try:
+            with open(f"{hwmon}/name") as f:
+                name = f.read().strip()
+        except OSError:
+            continue
+        if name == "acer":
+            temps += [read(f"{hwmon}/temp1_input"), read(f"{hwmon}/temp2_input")]
+        elif name in ("coretemp", "k10temp"):
+            temps.append(read(f"{hwmon}/temp1_input"))
+    temps = [t / 1000 for t in temps if t]
+    return max(temps) if temps else None
+
+
+class Fans:
+    def __init__(self):
+        self.mode, self.cpu, self.gpu = "auto", 50, 50
+        self.guard = False      # full speed because of the heat, not by choice
+        self.ok = True
+        self.hot, self.cool_since, self.written = 0, None, 0
+
+    def state(self):
+        return {"mode": self.mode, "cpu": self.cpu, "gpu": self.gpu, "guard": self.guard,
+                "ok": self.ok, "available": controller() is not None}
+
+    def wanted(self):
+        if self.guard or self.mode == "max":
+            return FULL
+        return MANUAL if self.mode == "manual" else AUTO
+
+    def apply(self):
+        hwmon = controller()
+        if not hwmon:
+            self.ok, self.mode, self.guard = False, "auto", False
+            return
+        enable, done = self.wanted(), []
+        for index, percent in ((1, self.cpu), (2, self.gpu)):
+            if not os.path.exists(f"{hwmon}/pwm{index}_enable"):
+                continue
+            done.append(write(f"{hwmon}/pwm{index}_enable", enable))
+            if enable == MANUAL:
+                done.append(write(f"{hwmon}/pwm{index}", round(percent * 255 / 100)))
+        self.ok = bool(done) and all(done)
+        self.written = time.monotonic()
+        if not self.ok and self.mode != "auto":     # half a change is worse than none
+            self.mode, self.guard = "auto", False
+            for index in (1, 2):
+                if os.path.exists(f"{hwmon}/pwm{index}_enable"):
+                    write(f"{hwmon}/pwm{index}_enable", AUTO)
+
+    def command(self, message):
+        mode = message.get("mode")
+        if mode not in ("auto", "max", "manual"):
+            return
+        if mode == "manual":
+            for fan in ("cpu", "gpu"):
+                value = message.get(fan, getattr(self, fan))
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    setattr(self, fan, int(min(100, max(LOWEST, value))))
+        self.mode = mode
+        if mode != "manual":
+            self.guard, self.hot = False, 0
+        self.apply()
+
+    def tick(self):
+        if self.mode == "auto":
+            return
+        if self.mode == "manual":
+            temp = hottest()
+            # no reading at all: better loud than hot
+            self.hot = self.hot + 1 if temp is None or temp >= HOT else 0
+            if self.hot >= 2 and not self.guard:
+                self.guard, self.cool_since = True, None
+                return self.apply()
+            if self.guard:
+                if temp is None or temp > COOL:
+                    self.cool_since = None
+                elif self.cool_since is None:
+                    self.cool_since = time.monotonic()
+                elif time.monotonic() - self.cool_since >= COOL_FOR:
+                    self.guard = False
+                    return self.apply()
+        hwmon = controller()
+        dropped = hwmon and read(f"{hwmon}/pwm1_enable") != self.wanted()
+        if dropped or time.monotonic() - self.written > 30:
+            self.apply()
+
+
+def serve(listener):
+    fans, clients = Fans(), {}
+    selector = selectors.DefaultSelector()
+    listener.setblocking(False)
+    selector.register(listener, selectors.EVENT_READ)
+    idle_since = last_tick = time.monotonic()
+    known = fans.state()
+
+    def send(client, state):
+        try:
+            client.sendall((json.dumps(state) + "\n").encode())
+        except OSError:
+            drop(client)
+
+    def drop(client):
+        if clients.pop(client, None) is not None:
+            selector.unregister(client)
+            client.close()
+
+    while True:
+        for key, _ in selector.select(timeout=1):
+            if key.fileobj is listener:
+                client, _ = listener.accept()
+                client.settimeout(1)
+                clients[client] = b""
+                selector.register(client, selectors.EVENT_READ)
+                continue
+            client = key.fileobj
+            try:
+                data = client.recv(1024)
+            except OSError:
+                data = b""
+            if not data or len(clients[client]) > 4096:
+                drop(client)
+                continue
+            *lines, clients[client] = (clients[client] + data).split(b"\n")
+            for line in lines:
+                try:
+                    message = json.loads(line)
+                    if isinstance(message, dict):
+                        fans.command(message)
+                except ValueError:
+                    pass
+                send(client, fans.state())
+
+        now = time.monotonic()
+        if now - last_tick >= 2:
+            last_tick = now
+            fans.tick()
+        if fans.state() != known:
+            known = fans.state()
+            for client in list(clients):
+                send(client, known)
+        if clients or fans.mode != "auto":
+            idle_since = now
+        elif now - idle_since > 20:
+            return
+
+
+def main():
+    if "--auto" in sys.argv:
+        hwmon = controller()
+        for path in glob.glob(f"{hwmon}/pwm[12]_enable") if hwmon else []:
+            if read(path) != AUTO:
+                write(path, AUTO)
+        return
+    serve(socket.socket(fileno=3))      # handed over by systemd
+
+
+if __name__ == "__main__":
+    main()

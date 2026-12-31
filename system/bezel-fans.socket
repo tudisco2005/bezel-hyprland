@@ -1,0 +1,12 @@
+# Fan speed of Acer Nitro laptops, for the temperature panel of the bar
+[Unit]
+Description=Fan control for bezel-nucleus
+
+[Socket]
+ListenStream=/run/bezel-fans.sock
+SocketUser=@USER@
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

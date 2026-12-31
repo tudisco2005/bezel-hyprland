@@ -14,6 +14,11 @@ Singleton {
         return bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB/s` : `${Math.round(bytes / 1e3)} kB/s`;
     }
 
+    // Bytes: 1536000000 -> "1.5 GB"
+    function size(bytes: real): string {
+        return bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
+    }
+
     // 62 -> "01:02", 3700 -> "1:01:40"
     function clock(seconds: real): string {
         const s = Math.max(0, Math.floor(seconds));

@@ -45,7 +45,7 @@ Per avere tutto senza domande, come sulla macchina di prova:
 | `--no-packages` | solo i file di configurazione |
 | `--link` | collegamenti alla repo invece di copie, comodo per modificarla |
 
-**Componenti**: `core`, `gnome`, `undo`, `usbtree`, `hyprmod`, `yazi`, `btop`, `lazygit`, `starship`, `zathura`, `imv`, `zed`, `nvim`.
+**Componenti**: `core`, `nettraffic`, `acer` (solo sui portatili Acer Nitro e Predator), `gnome`, `undo`, `usbtree`, `hyprmod`, `yazi`, `btop`, `lazygit`, `starship`, `zathura`, `imv`, `zed`, `nvim`.
 
 > `nvim` sostituisce la configurazione di neovim: con `--all` è compreso, senza opzioni la risposta predefinita è no.
 
@@ -77,8 +77,10 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | pallini privacy (se serve) | | passaci sopra: quali app |
 | | tazza | lo schermo resta acceso | |
 | | campanella | notifiche | destro: non disturbare |
-| | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come i tre sotto |
+| | rete | pannello con Wi-Fi, cavo e Bluetooth | si apre anche fermandoci il mouse, come le icone sotto |
+| | traffico: le frecce si accendono quando qualcosa scende o sale | grafici di download e upload, programmi che stanno usando la rete | |
 | | audio | volume, uscita, microfono | rotella: volume · destro: muto |
+| | temperatura: azzurro, ambra o rosso secondo il componente più vicino al suo limite | tutti i sensori, ventole e loro velocità | |
 | | batteria: percentuale e spina se è collegata (senza batteria, solo la spina) | tempo rimasto, andamento della carica, profilo energetico, luminosità, consumi di CPU, GPU, RAM, disco e rete | |
 | | spegnimento, sempre in fondo | blocca, sospendi, esci, riavvia, spegni | gli ultimi tre vanno tenuti premuti |
 
@@ -95,7 +97,28 @@ Consumi: il pannello della batteria mostra solo quello che il PC comunica.
   ```
 - **Andamento della batteria**: si riempie da quando installi la shell, un punto ogni due minuti, fino a 24 ore.
 
+Traffico: i grafici coprono gli ultimi 5 minuti. L'elenco dei programmi richiede il componente `nettraffic`: un piccolo servizio che fa girare `bandwhich` solo mentre il pannello è aperto, con un utente senza altri permessi. Passa alla barra nomi e velocità, mai il contenuto. Vale quindi per il traffico del momento, non per quello passato.
+
 Meteo: la città è quella del fuso orario; clicca il nome nel pannello per cambiarla.
+
+## Acer Nitro: ventole e profili
+
+Sviluppato per un **Nitro AN517-54**. Il driver del kernel (`acer_wmi`, dalla versione 6.19) sa già fare tutto, ma non riconosce questo modello: il componente `acer` lo attiva con un'opzione in `/etc/modprobe.d/bezel-acer.conf`. Non installa nessun modulo del kernel esterno.
+
+- **Ventole** (pannello della temperatura): `Auto` decide il portatile, `Manual` una velocità per ventola dal 30%, `Max` al massimo.
+- **Protezioni**: sopra 92 °C le ventole vanno al massimo anche in `Manual`, finché non si raffredda. Se il servizio si ferma, e a ogni avvio, si torna in `Auto`.
+- **Profili** (pannello della batteria): `Saver`, `Balanced` e `Perform` cambiano anche il profilo del firmware, come NitroSense. A batteria il portatile può rifiutare `Perform`: in quel caso il pannello lo dice.
+
+Per controllare dopo l'installazione:
+
+```sh
+cat /sys/firmware/acpi/platform_profile_choices   # i profili del firmware
+grep . /sys/class/hwmon/hwmon*/pwm*_enable        # 2 = automatico
+```
+
+Se qualcosa non va: `sudo rm /etc/modprobe.d/bezel-acer.conf` e riavvia.
+
+Su AN517-41, AN515-46, AN515-57 e AN515-58 altri proprietari confermano che gli stessi comandi funzionano; sugli altri Nitro e Predator l'installer avvisa che non è provato e di norma non lo attiva.
 
 ## Scorciatoie
 
@@ -142,10 +165,12 @@ config/quickshell/           la shell
   greeter/                   schermata di login
 config/nucleus-shell/        schema di colori
 packages/                    elenchi dei pacchetti
+system/                      servizi di sistema: traffico per programma, ventole
 ```
 
 ## Macchine virtuali
 
+- Non comunicano temperature, ventole e uso della GPU, e non hanno il profilo `Perform`: quei pannelli lo dicono.
 - **VMware**: con il suo driver 3D i programmi OpenGL perdono la connessione a Hyprland, shell compresa. `hypr/bezel/env.lua` riconosce VMware e fa disegnare alla CPU: funziona, ma le animazioni sono meno fluide che su un PC vero.
 - L'installer imposta la scala a 1 nelle macchine virtuali, dove quella automatica sbaglia.
 

@@ -99,6 +99,19 @@ if [ -f "$STATE/greeter" ]; then
     fi
 fi
 
+# ---------- services behind the bar panels ----------
+[ -f "$STATE/nettraffic" ] && remove_socket bezel-nettraffic && info "traffic service removed"
+if [ -f "$STATE/acer" ]; then
+    remove_socket bezel-fans        # stopping it gives the fans back to the laptop
+    sudo rm -rf /usr/local/lib/bezel-nucleus
+    if [ -f /etc/modprobe.d/bezel-acer.conf ]; then
+        sudo rm -f /etc/modprobe.d/bezel-acer.conf
+        sudo modprobe -r acer_wmi 2>/dev/null && sudo modprobe acer_wmi 2>/dev/null || true
+        if systemctl is-active -q power-profiles-daemon; then sudo systemctl restart power-profiles-daemon; fi
+    fi
+    info "Acer fan control removed"
+fi
+
 # ---------- programs from GitHub ----------
 for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$CONFIG_DST/fish/config.fish"; do
     [ -f "$rc" ] && sed -i '/# bezel-nucleus: undo hook$/d' "$rc"

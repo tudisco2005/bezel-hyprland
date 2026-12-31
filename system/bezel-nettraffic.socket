@@ -1,0 +1,15 @@
+# Traffic of every program, for the traffic panel of the bar. Seeing it takes privileges the shell does not have:
+# this runs bandwhich only while the panel is open, and hands over names and bytes per second, nothing of the content.
+[Unit]
+Description=Network traffic per program for bezel-nucleus
+
+[Socket]
+ListenStream=/run/bezel-nettraffic.sock
+SocketUser=@USER@
+SocketMode=0600
+RemoveOnStop=yes
+Accept=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

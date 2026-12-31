@@ -42,6 +42,7 @@ step "Components"
 CHOSEN=(core)
 info "core: $(component_desc core)"
 for c in "${COMPONENTS[@]:1}"; do
+    component_available "$c" || continue
     if [ -n "$ONLY" ]; then
         [[ ",$ONLY," == *",$c,"* ]] && CHOSEN+=("$c")
     elif [ -n "$ALL" ]; then
@@ -196,6 +197,48 @@ if [[ " ${CHOSEN[*]} " == *" yazi "* ]] && command -v ya >/dev/null; then
     [ -d "$CONFIG_DST/yazi/plugins" ] || manifest_add "dir yazi/plugins"
     [ -d "$CACHE_DST/yazi/packages" ] || manifest_add "cache yazi/packages"   # ya's download cache
     ya pkg install >/dev/null 2>&1 && info "yazi plugins" || warn "yazi plugins: run 'ya pkg install' later (needs network)"
+fi
+
+# ---------- services behind the bar panels ----------
+if [[ " ${CHOSEN[*]} " == *" nettraffic "* && -z $NO_PKGS ]]; then
+    step "Traffic of each program"
+    install_socket bezel-nettraffic && touch "$STATE/nettraffic" && info "ready"
+fi
+
+acer_fans() { grep -lx acer /sys/class/hwmon/hwmon*/name 2>/dev/null | while read -r f; do ls "${f%name}pwm1_enable"; done 2>/dev/null | grep -q .; }
+if [[ " ${CHOSEN[*]} " == *" acer "* && -z $NO_PKGS ]]; then
+    step "$(acer_model)"
+    conf=/etc/modprobe.d/bezel-acer.conf
+    if lsmod | grep -q '^linuwu_sense '; then
+        warn "Linuwu-Sense is installed and takes the place of the kernel driver: remove it first, then run this again"
+    else
+        if ! acer_fans; then
+            # The kernel driver can do all of it, but only switches it on for the models it knows. force_caps is the
+            # list of what the laptop has: fan speed, sensors, profiles, plus the radio switches found without it
+            caps=$((0x1C20))
+            for f in /sys/class/rfkill/rfkill*/name; do
+                case $(cat "$f" 2>/dev/null) in acer-wireless) caps=$((caps | 2)) ;; acer-bluetooth) caps=$((caps | 4)) ;; acer-threeg) caps=$((caps | 16)) ;; esac
+            done
+            printf '# bezel-nucleus: fan speed, sensors and power profiles of the %s\noptions acer_wmi predator_v4=1 force_caps=0x%X\n' "$(acer_model)" "$caps" | sudo tee "$conf" >/dev/null
+            touch "$STATE/acer"
+            sudo modprobe -r acer_wmi 2>/dev/null || true
+            if ! sudo modprobe acer_wmi 2>/dev/null; then
+                sudo rm -f "$conf"
+                sudo modprobe acer_wmi 2>/dev/null || true
+                warn "the driver does not start with these options on this laptop: put back as it was"
+            fi
+        fi
+        if acer_fans; then
+            sudo install -D -m 755 "$REPO/system/bezel-fans" /usr/local/lib/bezel-nucleus/bezel-fans
+            install_socket bezel-fans; touch "$STATE/acer"
+            info "fan speed: in the temperature panel"
+        elif [ -f "$conf" ]; then
+            warn "no fan speed control: it needs kernel 6.19 or newer and a firmware that allows it (this is $(uname -r))"
+        fi
+        # power-profiles-daemon looks for the profiles of the firmware when it starts
+        if systemctl is-active -q power-profiles-daemon; then sudo systemctl restart power-profiles-daemon; fi
+        [ -f /sys/firmware/acpi/platform_profile ] && info "power profiles of the firmware: $(cat /sys/firmware/acpi/platform_profile_choices)"
+    fi
 fi
 
 # ---------- programs from GitHub ----------

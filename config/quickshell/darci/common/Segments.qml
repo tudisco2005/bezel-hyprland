@@ -4,7 +4,7 @@ import QtQuick
 Rectangle {
     id: root
 
-    property var options: []   // [{ value, name, icon }], the icon is optional
+    property var options: []   // [{ value, name, icon, off }], icon and off (cannot be picked) are optional
     property var value
     signal picked(var value)
 
@@ -34,7 +34,8 @@ Rectangle {
                 id: option
                 required property int index
                 required property var modelData
-                readonly property color ink: index === root.index || containsMouse ? Theme.text : Theme.dim
+                enabled: !modelData.off
+                readonly property color ink: modelData.off ? Theme.faint : index === root.index || containsMouse ? Theme.text : Theme.dim
                 width: root.segment
                 height: root.height
                 hoverEnabled: true

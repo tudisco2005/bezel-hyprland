@@ -1,0 +1,35 @@
+# One per open panel: ends by itself when the panel closes the connection
+[Unit]
+Description=Network traffic per program for bezel-nucleus
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/bin/bandwhich --raw --no-resolve --connections
+StandardInput=null
+StandardOutput=socket
+StandardError=null
+
+# Not root: a throwaway user that may listen on the network and see which program owns a connection
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_RAW CAP_SYS_PTRACE CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_NET_RAW CAP_SYS_PTRACE CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_PACKET AF_NETLINK AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryMax=200M

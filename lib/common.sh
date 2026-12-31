@@ -31,12 +31,12 @@ ask() {
 
 # ---------- components ----------
 # paths are relative to config/ (and to ~/.config); a trailing / means "the whole folder"
-COMPONENTS=(core gnome undo usbtree hyprmod yazi btop lazygit starship zathura imv zed nvim)
+COMPONENTS=(core nettraffic acer gnome undo usbtree hyprmod yazi btop lazygit starship zathura imv zed nvim)
 component_paths() {
     case $1 in
         core)     echo "hypr/hyprland.lua hypr/hyprland-gui.lua hypr/bezel/ hypr/hypridle.conf hypr/hyprlock.conf hypr/scripts/
                         quickshell/ nucleus-shell/colorschemes/ kitty/ gtk-3.0/ gtk-4.0/ qt6ct/ Kvantum/" ;;
-        gnome|undo|usbtree|hyprmod) ;;      # packages only, see install.sh
+        nettraffic|acer|gnome|undo|usbtree|hyprmod) ;;      # nothing in ~/.config, see install.sh
         yazi)     echo "yazi/" ;;
         btop)     echo "btop/" ;;
         lazygit)  echo "lazygit/" ;;
@@ -50,6 +50,8 @@ component_paths() {
 component_desc() {
     case $1 in
         core)     echo "Hyprland config, Quickshell shell, kitty, GTK/Qt theme" ;;
+        nettraffic) echo "which programs use the network, in the traffic panel (a small system service, runs only while the panel is open)" ;;
+        acer)     echo "fan speed, fan sensors and firmware power profiles of this $(acer_model)$(acer_known || echo " — UNTESTED on this model")" ;;
         gnome)    echo "GNOME as a second desktop: a backup if Hyprland does not start" ;;
         undo)     echo "undo: reverts what the last shell command did to your files (adds a line to your shell rc)" ;;
         usbtree)  echo "usbtree: tree of the connected USB devices" ;;
@@ -65,7 +67,44 @@ component_desc() {
     esac
 }
 # default answer when asked interactively
-component_default() { case $1 in nvim) echo n ;; *) echo y ;; esac; }
+component_default() {
+    case $1 in
+        nvim) echo n ;;
+        acer) acer_known && echo y || echo n ;;
+        *)    echo y ;;
+    esac
+}
+# components that only make sense on some machines
+component_available() { case $1 in acer) [ -n "$(acer_model)" ] ;; *) true ;; esac; }
+
+# Acer Nitro and Predator laptops: "Nitro AN517-54", or nothing on other machines
+acer_model() {
+    [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = Acer ] || return 0
+    grep -E '^(Nitro|Predator) ' /sys/class/dmi/id/product_name 2>/dev/null || true
+}
+# Models whose owners report profiles, sensors and fan speed working through these firmware calls
+# (github.com/adityaruplaha/acer-wmi-linuwu, github.com/tiago-xavier-braga/NitroFan)
+acer_known() { [[ $(acer_model) =~ ^Nitro\ (AN517-54|AN517-41|AN515-57|AN515-46|AN515-58)$ ]]; }
+
+# ---------- system services ----------
+# install_socket <name>: system/<name>.socket and its service, that only this user can talk to
+install_socket() {
+    local f
+    for f in "$REPO"/system/"$1".service "$REPO"/system/"$1"@.service; do
+        [ ! -f "$f" ] || sudo install -m 644 "$f" /etc/systemd/system/
+    done
+    sed "s|@USER@|$USER|" "$REPO/system/$1.socket" | sudo tee "/etc/systemd/system/$1.socket" >/dev/null
+    sudo systemctl daemon-reload
+    sudo systemctl stop "$1.service" 2>/dev/null || true      # a socket does not start while its service runs
+    sudo systemctl enable -q "$1.socket"
+    sudo systemctl restart "$1.socket"
+}
+remove_socket() {
+    sudo systemctl disable -q --now "$1.socket" 2>/dev/null || true
+    sudo systemctl stop "$1.service" 2>/dev/null || true
+    sudo rm -f "/etc/systemd/system/$1.socket" "/etc/systemd/system/$1.service" "/etc/systemd/system/$1@.service"
+    sudo systemctl daemon-reload
+}
 
 # folders the theme owns entirely: an existing one is moved to the backup as a whole
 OWNED_DIRS="quickshell hypr/bezel Kvantum/default-flat yazi/flavors/default.yazi"

@@ -40,6 +40,15 @@ Singleton {
     readonly property color peak: Qt.lighter(Bezel.Base.primary, 1.2)
     readonly property color water: Bezel.Base.secondary     // levels, on, flowing
     readonly property color amber: Bezel.Base.warning       // warning, light
+    readonly property color danger: Bezel.Base.error
+
+    // Colour of a temperature, from how near it is to its limit: cyan while cool, amber when warm, red near the limit
+    function heat(level: real): color {
+        const mix = (a, b, t) => Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+        return level < 0.7 ? mix(water, peak, Math.max(0, (level - 0.45) / 0.25))
+                           : mix(peak, danger, Math.min(1, (level - 0.7) / 0.2));
+    }
+
     readonly property color violet: Bezel.Base.secondaryContainer
     readonly property color violetDark: Bezel.Base.containerHigh
 }

@@ -13,6 +13,9 @@ ColumnLayout {
     readonly property color level: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.water
     readonly property real watts: PowerStats.batteryWatts ?? Battery.watts
 
+    property var asked                  // power profile that was just picked
+    property bool refused: false
+
     spacing: 0
 
     Component.onCompleted: PowerStats.wanted = true
@@ -115,10 +118,30 @@ ColumnLayout {
         options: [
             { value: Power.PowerProfile.PowerSaver, name: "Saver", icon: "󰌪" },
             { value: Power.PowerProfile.Balanced, name: "Balanced", icon: "󰗑" },
-            { value: Power.PowerProfile.Performance, name: "Perform", icon: "󰓅" }
-        ].filter(o => o.value !== Power.PowerProfile.Performance || Power.PowerProfiles.hasPerformanceProfile)
+            { value: Power.PowerProfile.Performance, name: "Perform", icon: "󰓅", off: !Power.PowerProfiles.hasPerformanceProfile }
+        ]
         value: Power.PowerProfiles.profile
-        onPicked: value => Power.PowerProfiles.profile = value
+        onPicked: value => {
+            root.refused = false;
+            root.asked = value;
+            Power.PowerProfiles.profile = value;
+            answer.restart();
+        }
+    }
+    // The machine has the last word: some laptops refuse the fastest profile on battery
+    Timer { id: answer; interval: 1500; onTriggered: root.refused = Power.PowerProfiles.profile !== root.asked }
+    Label {
+        visible: text !== ""
+        Layout.preferredWidth: root.contentWidth
+        Layout.topMargin: 8
+        wrapMode: Text.Wrap
+        font.pixelSize: 12
+        color: root.refused ? Theme.coral : Theme.dim
+        text: root.refused ? "The machine refused this profile" + (Battery.plugged ? "" : ": try again plugged in")
+            : !Power.PowerProfiles.hasPerformanceProfile ? "Perform is not available on this machine"
+            : Power.PowerProfiles.degradationReason === Power.PerformanceDegradationReason.HighTemperature ? "Perform is held back: too hot"
+            : Power.PowerProfiles.degradationReason === Power.PerformanceDegradationReason.LapDetected ? "Perform is held back: the laptop is on a lap"
+            : ""
     }
 
     LevelSlider {

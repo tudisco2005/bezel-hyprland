@@ -150,12 +150,28 @@ Row {
             }
         }
 
+        // Traffic: each arrow is lit while something comes in or goes out
+        PanelItem {
+            name: "traffic"
+            spacing: -3
+            Glyph { height: parent.height; text: "󰁅"; font.pixelSize: 14; color: NetTraffic.down > 20000 ? Theme.water : Theme.dim }
+            Glyph { height: parent.height; text: "󰁝"; font.pixelSize: 14; color: NetTraffic.up > 20000 ? Theme.peak : Theme.dim }
+        }
+
         PanelItem {
             name: "audio"
             onRightClicked: Audio.toggleMute()
             onScrolled: direction => Audio.step(direction)
             Glyph { height: parent.height; text: Audio.icon; color: Audio.muted ? Theme.faint : Theme.text }
             Glyph { height: parent.height; visible: Audio.micMuted; text: "󰍭"; color: Theme.faint }
+        }
+
+        // Temperature: the colour follows the part that is nearest to its limit, with the degrees when it gets hot
+        PanelItem {
+            name: "heat"
+            readonly property color tone: Heat.hottest ? Theme.heat(Heat.level) : Theme.dim
+            Glyph { height: parent.height; text: Heat.level > 0.8 ? "󰸁" : "󰔏"; color: parent.parent.tone }
+            Numeral { height: parent.height; visible: Heat.level > 0.8; text: `${Math.round(Heat.hottest?.temp ?? 0)}°`; color: parent.parent.tone }
         }
 
         // Power: charge of every battery, and a plug while it is on the mains (only the plug without a battery).

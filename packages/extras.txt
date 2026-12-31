@@ -1,5 +1,6 @@
 # bezel-nucleus — optional apps themed to match (installed only with their component)
 # component  package
+nettraffic bandwhich
 yazi       yazi
 yazi       fd
 yazi       ffmpegthumbnailer

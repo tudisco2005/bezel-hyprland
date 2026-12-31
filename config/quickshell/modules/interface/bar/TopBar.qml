@@ -176,6 +176,18 @@ PanelWindow {
         content: Component { NetworkPanel {} }
     }
     Drop {
+        name: "traffic"
+        bar: bar
+        side: Qt.AlignRight
+        content: Component { TrafficPanel {} }
+    }
+    Drop {
+        name: "heat"
+        bar: bar
+        side: Qt.AlignRight
+        content: Component { HeatPanel {} }
+    }
+    Drop {
         name: "battery"
         bar: bar
         side: Qt.AlignRight
