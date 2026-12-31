@@ -22,6 +22,10 @@ BarItem {
 
     readonly property bool wanted: Media.title !== "" && (Media.playing || linger.running || open)
     property real amplitude: Media.playing ? 1 : 0
+    // Ten steps a second. Smooth animations draw the bar again at every frame of the screen, which took more
+    // power than everything else together, and at this size nobody sees the difference
+    property int beat: 0
+    Timer { interval: 100; repeat: true; running: media.visible && Media.playing; onTriggered: media.beat++ }
     Behavior on amplitude { NumberAnimation { duration: 350 } }
 
     width: wanted ? implicitWidth : 0
@@ -45,14 +49,7 @@ BarItem {
             radius: 9
             color: Theme.raiseMore
 
-            RotationAnimator on rotation {
-                from: 0
-                to: 360
-                duration: 9000
-                loops: Animation.Infinite
-                running: media.visible
-                paused: running && !Media.playing
-            }
+            rotation: media.beat * 4 % 360      // once around in 9 seconds
 
             Glyph { anchors.centerIn: parent; text: "󰎇"; font.pixelSize: 11; color: Theme.dim }
             Image {
@@ -104,16 +101,10 @@ BarItem {
             Item {
                 id: bar
                 required property var modelData
-                property real bounce: modelData.low
+                // `speed` is half a swing, in milliseconds
+                readonly property real bounce: modelData.low + (1 - modelData.low) * (0.5 - 0.5 * Math.cos(Math.PI * media.beat * 100 / modelData.speed))
                 width: 2.5
                 height: parent.height
-
-                SequentialAnimation on bounce {
-                    running: media.visible && media.amplitude > 0
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 1; duration: bar.modelData.speed; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: bar.modelData.low; duration: bar.modelData.speed * 0.8; easing.type: Easing.InOutSine }
-                }
 
                 Rectangle {
                     width: parent.width
