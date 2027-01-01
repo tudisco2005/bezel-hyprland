@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.darci.common as Darci
 import qs.modules.components
 
 // Options of the bar at the top (modules/interface/bar)
@@ -10,10 +11,25 @@ ContentMenu {
 
     ContentCard {
         StyledText { text: "Bar"; font.pixelSize: Metrics.fontSize(20); font.bold: true }
-        StyledSwitchOption {
-            title: "Open panels on hover"
-            description: "Panels on the right open when the mouse rests on their icon. A click always works."
-            prefField: "bar.openOnHover"
+        RowLayout {
+            spacing: Metrics.spacing(16)
+            ColumnLayout {
+                Layout.fillWidth: true
+                StyledText { Layout.fillWidth: true; text: "Open the panels with"; font.pixelSize: Metrics.fontSize(16); wrapMode: Text.Wrap }
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Config.runtime.bar.openOnHover ? "The mouse resting on an icon opens its panel. A click keeps it open." : "A click on an icon opens its panel, and another one closes it."
+                    font.pixelSize: Metrics.fontSize(12)
+                    wrapMode: Text.Wrap
+                }
+            }
+            Darci.Segments {
+                implicitWidth: 180
+                implicitHeight: 36
+                options: [{ value: true, name: "Hover" }, { value: false, name: "Click" }]
+                value: Config.runtime.bar.openOnHover
+                onPicked: value => Config.updateKey("bar.openOnHover", value)
+            }
         }
         NumberStepper {
             label: "Height"

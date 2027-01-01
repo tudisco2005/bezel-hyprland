@@ -101,7 +101,7 @@ I percorsi senza altra indicazione partono da `config/quickshell/`. "Bar", "Laun
 | Altezza; icone e testi la seguono | `darci/common/Theme.qml`, funzione `bar()`: le misure sono scritte per un'altezza di 36 | Bar → Height (`bar.density`, 38) |
 | Workspace con le icone | `modules/interface/bar/WorkspaceStrip.qml` | Bar; il numero di workspace è anche in `hypr/bezel/init.lua` (`workspaces`) |
 | Cornice intorno allo schermo | `modules/interface/bar/Frame.qml` | `bezel/config/Theme.qml`: `frame` (basso, 4), `frameSide` (lati, 4), `frameRadius` (11) |
-| Pannelli che scendono | `darci/common/Drop.qml` (finestra), `Panels.qml` (quale è aperto) | Bar → Open panels on hover |
+| Pannelli che scendono | `darci/common/Drop.qml` (finestra), `Panels.qml` (quale è aperto) | Bar → Open the panels with (`bar.openOnHover`, di base un clic) |
 | Linea del volume e della luminosità | `darci/bar/Waterline.qml` | nel codice |
 | Lingua della tastiera | `darci/services/KeyLayout.qml`, `panels/KeyboardPanel.qml` | `kb_layout` in `hyprland.lua` |
 | Pallini privacy | `services/Privacy.qml`, `scripts/privacy/privacy_dots.sh` | Bar → Privacy dots |

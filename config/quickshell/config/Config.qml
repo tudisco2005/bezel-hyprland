@@ -274,7 +274,7 @@ Singleton {
                 property bool merged: false
                 property bool floating: false
                 property bool gothCorners: false // corners and borders are drawn by Frame.qml
-                property bool openOnHover: true // panels open when the mouse rests on their icon
+                property bool openOnHover: false // true: panels open when the mouse rests on their icon, false: with a click
                 property int radius: Appearance.rounding.large
                 property int margins: Appearance.margin.normal
                 property int density: 38
