@@ -341,7 +341,7 @@ L'avviso `Quickshell was built against Qt … but the system has updated` è nor
 | La shell non parte | lancia `quickshell` da un terminale: indica file e riga |
 | Errore nella configurazione di Hyprland | `hyprctl configerrors`, correggi, `hyprctl reload` |
 | Hyprland non parte | dal login scegli GNOME (`F2`), vedi il README |
-| Schermo bloccato senza il campo della password | `Ctrl+Alt+F3`, accedi e lancia `hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'` |
+| "The lockscreen app died", o schermo bloccato senza il campo della password | `Ctrl+Alt+F3`, accedi e lancia `restart_lockscreen.sh`: sblocca, riavvia la shell e torna al desktop |
 | Impostazioni incoerenti | sposta altrove `configuration.json` e riavvia la shell |
 | Niente elenco dei programmi nel traffico | `systemctl status bezel-nettraffic.socket` |
 | Niente ventole | vedi "Acer Nitro" nel README; `systemctl status bezel-fans.socket` |
@@ -361,4 +361,5 @@ In VMware la shell occupa circa 1 GB di RAM, perché la grafica la disegna la CP
 - **Animazioni continue** ridisegnano la finestra a ogni fotogramma. Quella della musica fa 10 passi al secondo per questo.
 - **Macchine virtuali.** Una VM sospesa non si risveglia con mouse e tastiera: `idle.sh` lì non spegne né sospende. Con il driver 3D di VMware i programmi OpenGL cadono: `env.lua` fa disegnare alla CPU.
 - **zsh su CachyOS** avvia powerlevel10k: la riga del prompt lo spegne prima di avviare starship.
+- **hyprlock in VMware** si chiude appena parte se l'immagine per la dissolvenza passa dalla GPU: per questo `hyprlock.conf` ha `screencopy_mode = 1`.
 - **Copiare un'immagine dal browser** mette negli appunti anche l'HTML: `clipboard.sh` lo scarta.

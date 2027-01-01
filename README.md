@@ -54,6 +54,15 @@ Alla fine riavvia, o esci e rientra scegliendo Hyprland.
 **Aggiornare**: `git pull && ./install.sh`. I tuoi `~/.config/hypr/hyprland.lua` e `hyprland-gui.lua`, e le opzioni e i tasti di neovim, non vengono toccati.
 **Disinstallare**: `./uninstall.sh` rimette la configurazione di prima; con `--packages` toglie anche i pacchetti aggiunti.
 
+## Se il blocco schermo si chiude da solo
+
+Hyprland lascia lo schermo bloccato e mostra il messaggio "the lockscreen app died". Le app restano aperte:
+
+1. `Ctrl+Alt+F3` e accedi con utente e password;
+2. scrivi `restart_lockscreen.sh`.
+
+Lo script sblocca la sessione, riavvia la shell, esce da quel terminale e ti riporta al desktop.
+
 ## Se Hyprland non parte
 
 GNOME è installato come secondo desktop, indipendente da questa configurazione.

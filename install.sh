@@ -360,6 +360,11 @@ if [[ " ${CHOSEN[*]} " == *" hyprmod "* && -z $NO_PKGS ]]; then
     fi
 fi
 
+# ---------- commands ----------
+# typed by hand on a text console when the lock screen crashed, so it has to be in the PATH
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$CONFIG_DST/hypr/scripts/restart_lockscreen.sh" "$HOME/.local/bin/restart_lockscreen.sh"
+
 # ---------- first wallpaper ----------
 # desktop, lock screen and login screen need at least one picture
 walls=$HOME/Pictures/Wallpapers

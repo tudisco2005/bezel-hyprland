@@ -121,6 +121,8 @@ if [ -f "$STATE/acer" ]; then
     info "Acer fan control removed"
 fi
 
+[ ! -L "$HOME/.local/bin/restart_lockscreen.sh" ] || rm -f "$HOME/.local/bin/restart_lockscreen.sh"
+
 # ---------- programs from GitHub ----------
 remove_hook "undo hook"
 remove_hook prompt

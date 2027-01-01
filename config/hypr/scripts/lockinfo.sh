@@ -11,7 +11,8 @@ case "$1" in
     else s="good evening"; fi
     echo "$s, $USER" ;;
   battery)
-    b=/sys/class/power_supply/BAT0
+    for b in /sys/class/power_supply/BAT*; do break; done      # BAT1 on the Acer
+    [ -d "$b" ] || exit 0
     c=$(<$b/capacity); st=$(<$b/status)
     i="󰁹"; [ "$c" -lt 80 ] && i="󰂀"; [ "$c" -lt 50 ] && i="󰁾"; [ "$c" -lt 25 ] && i="󰁼"; [ "$c" -lt 12 ] && i="󰁺"
     [ "$st" = Charging ] && i="󰂄"
