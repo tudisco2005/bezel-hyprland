@@ -85,7 +85,7 @@ ShellRoot {
     BezelDesktop { }
 
     // The setting is for Hyprland: hypr/bezel/shake.lua
-    readonly property bool shakeToFind: Config.runtime.misc.shakeToFind
+    readonly property string shakeToFind: `${Config.runtime.misc.shakeToFind}, ${Config.runtime.misc.shakeSeconds}`
     onShakeToFindChanged: Quickshell.execDetached(["hyprctl", "eval", `if SHAKE_TO_FIND then SHAKE_TO_FIND(${shakeToFind}) end`])
 
     // Screen time, equalizer, animated wallpaper have to run from the start

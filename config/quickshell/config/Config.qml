@@ -215,7 +215,9 @@ Singleton {
                     property string apiKey: ""
                 }
                 property bool enableScreenBorders: true
-                property bool shakeToFind: true     // read by hypr/bezel/shake.lua too, when Hyprland starts
+                // read by hypr/bezel/shake.lua too, when Hyprland starts
+                property bool shakeToFind: true
+                property real shakeSeconds: 0.5     // how long to shake
             }
 
             property JsonObject notifications: JsonObject {

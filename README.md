@@ -166,7 +166,7 @@ Sul touchpad:
 | 4 dita in verticale | scratchpad (`SUPER+S`) |
 | `SUPER` + pizzico | ingrandisce lo schermo |
 
-**Non trovi il cursore?** Scuoti il mouse: si ingrandisce finché non ti fermi. L'idea viene da [hypr-dynamic-cursors](https://github.com/VirtCode/hypr-dynamic-cursors), ma qui non serve il plugin. Si spegne da `SUPER+I` → Miscellaneous → Shake to find. Per la dimensione: `shakeSize = 3` in `~/.config/hypr/hyprland.lua`, dentro `setup({ … })`.
+**Non trovi il cursore?** Scuoti il mouse: si ingrandisce finché non ti fermi. L'idea viene da [hypr-dynamic-cursors](https://github.com/VirtCode/hypr-dynamic-cursors), ma qui non serve il plugin. In `SUPER+I` → Miscellaneous si può spegnere, o scegliere per quanti secondi va scosso. Per la dimensione: `shakeSize = 3` in `~/.config/hypr/hyprland.lua`, dentro `setup({ … })`.
 
 ## Sfondi animati
 

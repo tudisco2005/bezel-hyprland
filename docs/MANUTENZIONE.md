@@ -159,7 +159,7 @@ Tutto passa da `config/hypr/scripts/wallpaper.sh`, che in testa elenca i comandi
 | `bezel/binds.lua` | tutte le scorciatoie; la descrizione di ognuna compare in `SUPER+H` |
 | `bezel/look.lua` | spazi, bordi, arrotondamento, oscuramento delle finestre non attive, sfocatura, animazioni |
 | `bezel/input.lua` | touchpad e gesti |
-| `bezel/shake.lua` | scuotendo il mouse il cursore si ingrandisce; si spegne da Miscellaneous (`misc.shakeToFind`), soglie in testa al file, `scripts/cursor.sh` cambia la dimensione |
+| `bezel/shake.lua` | scuotendo il mouse il cursore si ingrandisce; interruttore e secondi in Miscellaneous (`misc.shakeToFind`, `misc.shakeSeconds`), altre soglie in testa al file, `scripts/cursor.sh` cambia la dimensione |
 | `bezel/rules.lua` | regole per finestre particolari |
 | `bezel/autostart.lua` | programmi avviati con la sessione |
 | `bezel/env.lua` | variabili d'ambiente, compresa la correzione per VMware |

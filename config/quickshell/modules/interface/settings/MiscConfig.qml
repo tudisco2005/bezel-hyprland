@@ -23,6 +23,16 @@ ContentMenu {
             description: "Shake the mouse and the cursor grows, until you stop."
             prefField: "misc.shakeToFind"
         }
+
+        NumberStepper {
+            visible: Config.runtime.misc.shakeToFind
+            label: "How long to shake"
+            description: "Seconds before the cursor grows. If it happens by mistake, raise it."
+            prefField: "misc.shakeSeconds"
+            minimum: 0.3
+            maximum: 3
+            step: 0.1
+        }
     }
 
     ContentCard {
