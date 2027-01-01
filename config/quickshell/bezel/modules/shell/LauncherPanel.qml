@@ -158,6 +158,7 @@ Item {
                             visible: status === Image.Ready
                             source: ico.thumb
                             fillMode: Image.PreserveAspectFit
+                            horizontalAlignment: Image.AlignLeft
                             sourceSize: Qt.size(ico.width * 2, ico.height * 2)
                             asynchronous: true
                         }
@@ -173,10 +174,18 @@ Item {
                     }
                     // subtitle on the same line, dimmer (Spotlight-like)
                     Txt {
-                        anchors { left: ttl.right; leftMargin: root.s(10); right: hint.left; rightMargin: root.s(10); verticalCenter: parent.verticalCenter }
+                        anchors { left: ttl.right; leftMargin: root.s(10); right: what.visible ? what.left : hint.left; rightMargin: root.s(10); verticalCenter: parent.verticalCenter }
                         visible: Config.launcher.showDescriptions || win.kind !== "apps"
                         text: row.modelData.sub; elide: Text.ElideRight
                         color: Theme.m.outline; font.pixelSize: root.s(Theme.font.small)
+                    }
+                    // the picture is on the left, what it is on the right
+                    MIcon {
+                        id: what
+                        visible: small.visible
+                        anchors { right: bin.left; rightMargin: root.s(28); verticalCenter: parent.verticalCenter }
+                        text: "image"; filled: row.sel
+                        color: row.sel ? Theme.m.primary : Theme.m.fgVariant; font.pixelSize: root.s(22)
                     }
                     Txt { id: hint; anchors { right: bin.left; rightMargin: bin.width > 0 ? root.s(4) : root.s(14); verticalCenter: parent.verticalCenter } text: row.sel ? "↵" : ""; color: Theme.m.primary }
                     MouseArea {
