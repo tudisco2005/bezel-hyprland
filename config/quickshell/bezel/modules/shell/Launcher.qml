@@ -179,6 +179,14 @@ PanelWindow {
         Ui.close();
         r.run(shift);
     }
+    // out of the clipboard history; the selection stays where it was
+    function forget(i) {
+        const r = results[i];
+        if (kind !== "clipboard" || !r) return;
+        const at = current > i ? current - 1 : current;
+        Clip.remove(r.line);
+        current = Math.max(0, Math.min(at, results.length - 1));
+    }
     function move(d) {
         const n = kind === "wallpapers" ? wallIdx.length : results.length;
         if (n) current = (current + d + n) % n;

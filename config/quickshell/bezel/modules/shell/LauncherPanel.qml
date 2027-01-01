@@ -88,7 +88,7 @@ Item {
                         const i = win.modes.findIndex(m => m[0] === win.mode);
                         Ui.launcherMode = win.modes[(i + (event.key === Qt.Key_Backtab ? win.modes.length - 1 : 1)) % win.modes.length][0];
                     }
-                    else if (event.key === Qt.Key_Delete && shift && win.kind === "clipboard" && win.results[win.current]) Clip.remove(win.results[win.current].line);
+                    else if (event.key === Qt.Key_Delete && shift && win.kind === "clipboard") win.forget(win.current);
                     else return;
                     event.accepted = true;
                 }
@@ -178,11 +178,24 @@ Item {
                         text: row.modelData.sub; elide: Text.ElideRight
                         color: Theme.m.outline; font.pixelSize: root.s(Theme.font.small)
                     }
-                    Txt { id: hint; anchors { right: parent.right; rightMargin: root.s(14); verticalCenter: parent.verticalCenter } text: row.sel ? "↵" : ""; color: Theme.m.primary }
+                    Txt { id: hint; anchors { right: bin.left; rightMargin: bin.width > 0 ? root.s(4) : root.s(14); verticalCenter: parent.verticalCenter } text: row.sel ? "↵" : ""; color: Theme.m.primary }
                     MouseArea {
                         id: rowArea
                         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: win.activate(row.index, false)
+                    }
+                    // clipboard: delete this one
+                    MouseArea {
+                        id: bin
+                        readonly property bool there: win.kind === "clipboard"
+                        anchors { right: parent.right; rightMargin: there ? root.s(6) : 0; verticalCenter: parent.verticalCenter }
+                        width: there ? root.s(38) : 0; height: parent.height      // as tall as the row: a near miss must not copy it
+                        visible: there
+                        opacity: row.sel || rowArea.containsMouse || containsMouse ? 1 : 0
+                        hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: win.forget(row.index)
+                        Rectangle { anchors.centerIn: parent; width: root.s(34); height: width; radius: root.s(6); color: Theme.m.container; visible: bin.containsMouse }
+                        MIcon { anchors.centerIn: parent; text: "delete"; color: bin.containsMouse ? Theme.m.error : Theme.m.fgVariant; font.pixelSize: root.s(20) }
                     }
                 }
                 Txt {
@@ -251,7 +264,28 @@ Item {
                     : "↵ open   = calc   > command   / files   ? web   tab mode   esc close"
                 color: Theme.m.outline; font.pixelSize: root.s(11)
             }
+            // the whole clipboard history, with a second click to be sure
             Txt {
+                id: clearAll
+                property bool sure: false
+                visible: win.kind === "clipboard" && Clip.items.length > 0
+                anchors { right: total.left; rightMargin: root.s(16); verticalCenter: parent.verticalCenter }
+                text: sure ? "click again to delete everything" : "delete all"
+                color: sure || clearMouse.containsMouse ? Theme.m.error : Theme.m.outline; font.pixelSize: root.s(11)
+                onVisibleChanged: sure = false
+                Timer { interval: 3000; running: clearAll.sure; onTriggered: clearAll.sure = false }
+                MouseArea {
+                    id: clearMouse
+                    anchors.fill: parent; anchors.margins: -root.s(6)
+                    hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (clearAll.sure) Clip.clear();
+                        clearAll.sure = !clearAll.sure;
+                    }
+                }
+            }
+            Txt {
+                id: total
                 anchors { right: parent.right; rightMargin: root.s(16); verticalCenter: parent.verticalCenter }
                 text: root.count + (root.count === 1 ? " result" : " results")
                 color: Theme.m.outline; font.pixelSize: root.s(11)

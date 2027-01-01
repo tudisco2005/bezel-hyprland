@@ -25,7 +25,15 @@ Singleton {
     function copy(line) { Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", line]); }
     function remove(line) {
         Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist delete', "sh", line]);
+        const gone = items.find(i => i.line === line);
+        if (gone?.image) Quickshell.execDetached(["rm", "-f", `${thumbs}/${gone.image}.png`]);
         items = items.filter(i => i.line !== line);
+    }
+    // the whole history; what can be pasted right now stays
+    function clear() {
+        Quickshell.execDetached(["sh", "-c", 'cliphist wipe; rm -rf "$1"', "sh", thumbs]);
+        items = [];
+        ready = {};
     }
 
     Process {
