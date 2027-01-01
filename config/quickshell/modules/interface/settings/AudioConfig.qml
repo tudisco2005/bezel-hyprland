@@ -45,6 +45,8 @@ ContentMenu {
 
                     StyledText {
                         text: Volume.defaultSink.description
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
                         font.pixelSize: Metrics.fontSize(13)
                         color: Appearance.m3colors.m3onSurfaceVariant
                     }
@@ -203,6 +205,8 @@ ContentMenu {
                     StyledText {
                         visible: Volume.sources.length > 0
                         text: Volume.defaultSource.description
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
                         font.pixelSize: Metrics.fontSize(13)
                         color: Appearance.m3colors.m3onSurfaceVariant
                     }

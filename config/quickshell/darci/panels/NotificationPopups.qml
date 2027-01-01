@@ -22,7 +22,7 @@ PanelWindow {
         right: true
     }
     margins.top: 8
-    margins.right: 10
+    margins.right: 10 + (Panels.screenName === screen?.name ? Panels.rightWidth : 0)     // beside an open panel, not on top of it
     implicitWidth: 380
     implicitHeight: Math.max(1, Math.min(stack.implicitHeight, (screen?.height ?? 800) - 60))
     mask: Region { item: stack }

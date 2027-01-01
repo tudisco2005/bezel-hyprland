@@ -116,8 +116,8 @@ ContentMenu {
 
         Item {
             visible: (Network.connections || []).filter(c => c && c.type === "wifi").length === 0 && !Network.scanning
-            width: parent.width
-            height: 40
+            Layout.fillWidth: true
+            implicitHeight: 40
 
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter

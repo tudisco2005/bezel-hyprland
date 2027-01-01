@@ -12,6 +12,9 @@ Singleton {
 
     property string current: ""
     property string screenName: ""
+    property var open: null            // the Drop of the last one
+    // width of the one that is open on the right: the notifications move out of its way
+    readonly property real rightWidth: current !== "" && open?.name === current && !open.hanging && open.side === Qt.AlignRight ? open.implicitWidth : 0
     property bool byHover: false
     property bool switching: false     // the open panel took the place of another one
 

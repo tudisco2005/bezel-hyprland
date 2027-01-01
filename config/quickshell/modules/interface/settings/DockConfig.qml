@@ -15,6 +15,12 @@ ContentMenu {
         }
 
         StyledSwitchOption {
+            title: "Show the dock"
+            description: "Off by default: the bar has the open apps. The options below count only while it is on."
+            prefField: "dock.enabled"
+        }
+
+        StyledSwitchOption {
             title: "Always visible"
             description: "Keep the dock visible even when windows are open."
             prefField: "dock.pinnedOnStartup"

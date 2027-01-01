@@ -22,6 +22,11 @@ PanelWindow {
     // From one panel to the next: the old one is gone at once and the new one is there at full size, only its
     // content fades in. Two panels rolling at the same time were visible through each other.
     onShownChanged: {
+        settled = false;
+        if (shown) {
+            Panels.open = root;
+            settle.restart();
+        }
         roll.stop();
         appear.stop();
         clarity = 1;
@@ -38,6 +43,10 @@ PanelWindow {
             roll.start();
         }
     }
+    // The panel before it lets go of the mouse only now. Taking it at the same moment would count as a click elsewhere,
+    // and this one would close right after it has opened
+    property bool settled: false
+    Timer { id: settle; interval: 120; onTriggered: root.settled = root.shown }
     NumberAnimation { id: roll; target: root; property: "reveal" }
     NumberAnimation { id: appear; target: root; property: "clarity"; to: 1; duration: 160; easing.type: Easing.OutCubic }
 
@@ -65,7 +74,7 @@ PanelWindow {
     implicitHeight: Math.max(1, loader.implicitHeight + 2 * padding + 1 + foot)
 
     HyprlandFocusGrab {
-        active: root.shown && !Panels.byHover   // opened by the mouse alone: typing still goes to the window
+        active: root.shown && root.settled && !Panels.byHover   // opened by the mouse alone: typing still goes to the window
         windows: [root, root.bar]
         onCleared: Panels.close()
     }
