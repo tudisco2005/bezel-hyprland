@@ -153,7 +153,7 @@ Sul touchpad:
 | Gesto | |
 |---|---|
 | 3 dita in su / in giù | apre / chiude la panoramica (`SUPER+Tab`) |
-| 3 o 4 dita verso destra / sinistra | workspace successivo / precedente |
+| 3 o 4 dita verso sinistra / destra | workspace successivo / precedente |
 | 4 dita in verticale | scratchpad (`SUPER+S`) |
 | `SUPER` + pizzico | ingrandisce lo schermo |
 

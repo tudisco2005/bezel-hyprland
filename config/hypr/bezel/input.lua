@@ -7,11 +7,11 @@ return function(o)
         },
     })
 
-    -- 3 or 4 fingers sideways: from left to right the next workspace, from right to left the one before
+    -- 3 or 4 fingers sideways: from right to left the next workspace, from left to right the one before
     for _, fingers in ipairs({ 3, 4 }) do
         hl.gesture({ fingers = fingers, direction = "horizontal", action = "workspace" })
     end
-    hl.config({ gestures = { workspace_swipe_invert = false } })
+    hl.config({ gestures = { workspace_swipe_invert = true } })
     -- long swipe = skip several workspaces
     -- swiping doesn't create workspaces beyond 5
     hl.config({ gestures = { workspace_swipe_forever = true, workspace_swipe_create_new = false } })
