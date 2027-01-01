@@ -148,21 +148,9 @@ Item {
                     Rectangle { visible: row.sel; x: 0; width: 3; height: parent.height - 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.m.primary }
                     Item {
                         id: ico
-                        readonly property string thumb: row.modelData.image ? Clip.thumb(row.modelData.image) : ""
-                        x: root.s(12); width: row.modelData.image ? root.s(132) : root.s(28); height: row.modelData.image ? row.height - root.s(12) : root.s(28); anchors.verticalCenter: parent.verticalCenter
+                        x: root.s(12); width: root.s(28); height: root.s(28); anchors.verticalCenter: parent.verticalCenter
                         IconImage { anchors.fill: parent; source: row.modelData.icon ?? ""; visible: !!row.modelData.icon; asynchronous: true }
-                        // a picture that was copied, in small
-                        Image {
-                            id: small
-                            anchors.fill: parent
-                            visible: status === Image.Ready
-                            source: ico.thumb
-                            fillMode: Image.PreserveAspectFit
-                            horizontalAlignment: Image.AlignLeft
-                            sourceSize: Qt.size(ico.width * 2, ico.height * 2)
-                            asynchronous: true
-                        }
-                        MIcon { anchors.centerIn: parent; visible: !row.modelData.icon && !small.visible; text: row.modelData.sym ?? ""; filled: row.sel; color: row.sel ? Theme.m.primary : Theme.m.fgVariant; font.pixelSize: root.s(22) }
+                        MIcon { anchors.centerIn: parent; visible: !row.modelData.icon; text: row.modelData.sym ?? ""; filled: row.sel; color: row.sel ? Theme.m.primary : Theme.m.fgVariant; font.pixelSize: root.s(22) }
                     }
                     Txt {
                         id: ttl
@@ -174,18 +162,22 @@ Item {
                     }
                     // subtitle on the same line, dimmer (Spotlight-like)
                     Txt {
-                        anchors { left: ttl.right; leftMargin: root.s(10); right: what.visible ? what.left : hint.left; rightMargin: root.s(10); verticalCenter: parent.verticalCenter }
+                        anchors { left: ttl.right; leftMargin: root.s(10); right: small.visible ? small.left : hint.left; rightMargin: root.s(10); verticalCenter: parent.verticalCenter }
                         visible: Config.launcher.showDescriptions || win.kind !== "apps"
                         text: row.modelData.sub; elide: Text.ElideRight
                         color: Theme.m.outline; font.pixelSize: root.s(Theme.font.small)
                     }
-                    // the picture is on the left, what it is on the right
-                    MIcon {
-                        id: what
-                        visible: small.visible
+                    // a picture that was copied, in small
+                    Image {
+                        id: small
+                        visible: status === Image.Ready
                         anchors { right: bin.left; rightMargin: root.s(28); verticalCenter: parent.verticalCenter }
-                        text: "image"; filled: row.sel
-                        color: row.sel ? Theme.m.primary : Theme.m.fgVariant; font.pixelSize: root.s(22)
+                        width: root.s(132); height: parent.height - root.s(12)
+                        source: row.modelData.image ? Clip.thumb(row.modelData.image) : ""
+                        fillMode: Image.PreserveAspectFit
+                        horizontalAlignment: Image.AlignRight
+                        sourceSize: Qt.size(width * 2, height * 2)
+                        asynchronous: true
                     }
                     Txt { id: hint; anchors { right: bin.left; rightMargin: bin.width > 0 ? root.s(4) : root.s(14); verticalCenter: parent.verticalCenter } text: row.sel ? "↵" : ""; color: Theme.m.primary }
                     MouseArea {
