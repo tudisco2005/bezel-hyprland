@@ -166,6 +166,8 @@ Sul touchpad:
 | 4 dita in verticale | scratchpad (`SUPER+S`) |
 | `SUPER` + pizzico | ingrandisce lo schermo |
 
+**Non trovi il cursore?** Scuoti il mouse: si ingrandisce finché non ti fermi. L'idea viene da [hypr-dynamic-cursors](https://github.com/VirtCode/hypr-dynamic-cursors), ma qui non serve il plugin. Per spegnerlo o cambiare dimensione, in `~/.config/hypr/hyprland.lua` dentro `setup({ … })`: `shakeToFind = false` oppure `shakeSize = 3`.
+
 ## Sfondi animati
 
 Metti un video (`mp4`, `webm`, `mkv`, `mov`, `m4v`, `avi`) o una GIF in `~/Pictures/Wallpapers` e sceglilo con `SUPER+W`: le anteprime animate hanno il simbolo ▶. `aurora.mp4` è un esempio già pronto.

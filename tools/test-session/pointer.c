@@ -17,6 +17,7 @@ int main(int c,char**a){ if(!getenv("BEZEL_TEST"))return 1; /* never the real se
  int x=960,y=700;
  for(int i=1;i<c;i++){
   if(!strcmp(a[i],"to")){int X=atoi(a[++i]),Y=atoi(a[++i]);for(int s=1;s<=12;s++){zwlr_virtual_pointer_v1_motion_absolute(p,now(),x+(X-x)*s/12,y+(Y-y)*s/12,1920,1080);zwlr_virtual_pointer_v1_frame(p);wl_display_roundtrip(d);usleep(20000);}x=X;y=Y;}
+  else if(!strcmp(a[i],"jump")){x=atoi(a[++i]);y=atoi(a[++i]);zwlr_virtual_pointer_v1_motion_absolute(p,now(),x,y,1920,1080);zwlr_virtual_pointer_v1_frame(p);wl_display_roundtrip(d);usleep(8000);continue;}   /* one step, 8 ms: for fast movements */
   else if(!strcmp(a[i],"click")||!strcmp(a[i],"rclick")){int b=a[i][0]=='r'?0x111:0x110;zwlr_virtual_pointer_v1_button(p,now(),b,1);zwlr_virtual_pointer_v1_frame(p);wl_display_roundtrip(d);usleep(70000);zwlr_virtual_pointer_v1_button(p,now(),b,0);zwlr_virtual_pointer_v1_frame(p);}
   else if(!strcmp(a[i],"down")||!strcmp(a[i],"up")){zwlr_virtual_pointer_v1_button(p,now(),0x110,a[i][0]=='d');zwlr_virtual_pointer_v1_frame(p);}
   else if(!strcmp(a[i],"wheel")){int n=atoi(a[++i]);zwlr_virtual_pointer_v1_axis_source(p,0);zwlr_virtual_pointer_v1_axis_discrete(p,now(),0,wl_fixed_from_int(15*n),n);zwlr_virtual_pointer_v1_frame(p);}

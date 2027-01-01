@@ -14,6 +14,7 @@ Come è fatto, dove si configura ogni cosa e come modificarlo senza romperlo. Pe
 - [Aggiornamenti periodici](#aggiornamenti-periodici)
 - [Se qualcosa non va](#se-qualcosa-non-va)
 - [Trappole già incontrate](#trappole-già-incontrate)
+- [Potenziali ottimizzazioni](#potenziali-ottimizzazioni)
 
 ## In breve
 
@@ -158,6 +159,7 @@ Tutto passa da `config/hypr/scripts/wallpaper.sh`, che in testa elenca i comandi
 | `bezel/binds.lua` | tutte le scorciatoie; la descrizione di ognuna compare in `SUPER+H` |
 | `bezel/look.lua` | spazi, bordi, arrotondamento, oscuramento delle finestre non attive, sfocatura, animazioni |
 | `bezel/input.lua` | touchpad e gesti |
+| `bezel/shake.lua` | scuotendo il mouse il cursore si ingrandisce; soglie in testa al file, `scripts/cursor.sh` cambia la dimensione |
 | `bezel/rules.lua` | regole per finestre particolari |
 | `bezel/autostart.lua` | programmi avviati con la sessione |
 | `bezel/env.lua` | variabili d'ambiente, compresa la correzione per VMware |
@@ -361,5 +363,51 @@ In VMware la shell occupa circa 1 GB di RAM, perché la grafica la disegna la CP
 - **Animazioni continue** ridisegnano la finestra a ogni fotogramma. Quella della musica fa 10 passi al secondo per questo. Girano anche in una finestra chiusa, se questa resta `visible`.
 - **Macchine virtuali.** Una VM sospesa non si risveglia con mouse e tastiera: `idle.sh` lì non spegne né sospende. Con il driver 3D di VMware i programmi OpenGL cadono: `env.lua` fa disegnare alla CPU.
 - **zsh su CachyOS** avvia powerlevel10k: la riga del prompt lo spegne prima di avviare starship.
+- **Timer Lua di Hyprland**: `set_timeout` chiamato da dentro il timer non ha effetto. `shake.lua` ne usa due, e accende quello veloce solo quando serve.
+- **`hyprctl setcursor` ferma Hyprland** mentre carica il tema: 170 ms a 128 px. `cursor.sh` usa un tema ridotto a poche forme, che ne richiede 6.
 - **hyprlock in VMware** si chiude appena parte se l'immagine per la dissolvenza passa dalla GPU: per questo `hyprlock.conf` ha `screencopy_mode = 1`.
 - **Copiare un'immagine dal browser** mette negli appunti anche l'HTML: `clipboard.sh` lo scarta.
+
+## Potenziali ottimizzazioni
+
+Misurate sulla VM a gennaio 2027 e **non applicate**. Per rifare le misure: `config/quickshell/scripts/system/perf-report.sh 15`.
+
+### Cornice con una finestra sola: circa 290 MB in meno
+
+`modules/interface/bar/Frame.qml` disegna la cornice con 5 finestre sottili. Ogni finestra costa memoria propria, anche se è larga 4 pixel: sulla VM circa 60 MB. Sull'Acer, dove disegna la scheda grafica, il risparmio sarà probabilmente minore: va misurato lì.
+
+| | Oggi | Cornice unica |
+|---|---|---|
+| RAM della shell | 685 MB | 396 MB |
+| Finestre della shell | 7 | 3 |
+
+Posizione delle app e schermata risultavano uguali. Servono due modifiche insieme:
+
+1. In `Frame.qml`, al posto delle cinque `Strip {…}`:
+
+   ```qml
+   Strip {
+       anchors { left: true; right: true; top: true; bottom: true }
+       exclusionMode: ExclusionMode.Ignore
+       margins.top: Theme.size.barHeight
+       Rectangle { width: root.side; height: parent.height; color: Theme.m.barGlass }
+       Rectangle { x: parent.width - root.side; width: root.side; height: parent.height; color: Theme.m.barGlass }
+       Rectangle { y: parent.height - root.t; width: parent.width; height: root.t; color: Theme.m.barGlass }
+       Fillet { x: root.side; y: 0; r: root.r; corner: "tl"; color: Theme.m.barGlass }
+       Fillet { x: parent.width - root.side - root.r; y: 0; r: root.r; corner: "tr"; color: Theme.m.barGlass }
+       Fillet { x: root.side; y: parent.height - root.t - root.r; r: root.r; corner: "bl"; color: Theme.m.barGlass }
+       Fillet { x: parent.width - root.side - root.r; y: parent.height - root.t - root.r; r: root.r; corner: "br"; color: Theme.m.barGlass }
+   }
+   ```
+2. In `hypr/bezel/look.lua` lo spazio che prima riservavano le finestre: `gaps_out = { top = 1, right = 4, bottom = 4, left = 4 }`. Da quel momento va tenuto uguale a `frameSide` (lati) e `frame` (basso) in `bezel/config/Theme.qml`.
+
+Da controllare prima di adottarla: pannelli, notifiche, schermo intero, finestra massimizzata (`SUPER+F`), blocco schermo, due monitor.
+
+### Non conviene
+
+| Idea | Perché |
+|---|---|
+| CPU a riposo | la shell è già a circa l'1% di un core |
+| Pannelli batteria e rete | circa 20% di un core, ma solo mentre sono aperti, e probabilmente per le animazioni dei valori |
+| `MALLOC_ARENA_MAX`, `MALLOC_TRIM_THRESHOLD_`, `QSG_RENDER_LOOP=basic` | provate: nessuna differenza di memoria |
+| Togliere dock e altre parti di nucleus non usate | si caricano solo quando servono: meno codice, ma quasi la stessa RAM |

@@ -8,7 +8,7 @@
 #        ipc ...          quickshell ipc call ...
 #        press "SUPER + F"   what that shortcut does (names as in hypr/bezel/binds.lua)
 #        win CLASS        open an empty window with that class
-#        pointer ...      mouse: to X Y | click | rclick | down | up | wheel N | hwheel N | wait MS
+#        pointer ...      mouse: to X Y | jump X Y (at once) | click | rclick | down | up | wheel N | hwheel N | wait MS
 #        warn             warnings and errors of the shell
 #   tools/test-session.sh reload             copy quickshell/ again and restart only the shell
 #   tools/test-session.sh down               close it and delete everything

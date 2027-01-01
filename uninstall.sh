@@ -121,6 +121,7 @@ if [ -f "$STATE/acer" ]; then
     info "Acer fan control removed"
 fi
 
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/icons/bezel-shake"      # made by hypr/scripts/cursor.sh
 [ ! -L "$HOME/.local/bin/restart_lockscreen.sh" ] || rm -f "$HOME/.local/bin/restart_lockscreen.sh"
 
 # ---------- programs from GitHub ----------

@@ -12,6 +12,8 @@ M.defaults = {
     browser     = nil,                              -- nil = the system default browser (xdg-settings)
     editor      = "nvim",                           -- $EDITOR for apps started by Hyprland
     workspaces  = 10,                               -- persistent workspaces (the bar shows the same number)
+    shakeToFind = true,                             -- shake the mouse: the cursor grows for a moment
+    shakeSize   = 4,                                -- how many times larger
 }
 
 function M.setup(opts)
@@ -24,6 +26,7 @@ function M.setup(opts)
     require("bezel.autostart")(o)
     require("bezel.look")(o)
     require("bezel.input")(o)
+    require("bezel.shake")(o)
     require("bezel.binds")(o)
     require("bezel.rules")(o)
 end
