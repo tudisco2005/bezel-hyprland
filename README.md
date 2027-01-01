@@ -223,7 +223,10 @@ config/quickshell/           la shell
 config/nucleus-shell/        schema di colori
 packages/                    elenchi dei pacchetti
 system/                      servizi di sistema: traffico per programma, ventole
+tools/                       sessione di prova separata
 ```
+
+Per modificare il progetto, aggiungere funzioni e capire come è fatto: [`docs/MANUTENZIONE.md`](docs/MANUTENZIONE.md).
 
 ## Macchine virtuali
 
