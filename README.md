@@ -93,7 +93,7 @@ non un driver grafico che non regge Wayland. Per quel caso serve un desktop X11,
 | | traffico: freccia giù azzurra durante un download, freccia su ambra durante un upload, grigie a riposo | grafici di download e upload, processi che stanno usando la rete, con il PID | |
 | | audio | volume, uscita, microfono, mixer con il volume di ogni app che sta suonando | rotella: volume · destro: muto |
 | | temperatura: azzurro, ambra o rosso secondo il componente più vicino al suo limite | tutti i sensori, ventole e loro velocità | |
-| | batteria: percentuale e spina se è collegata (sui PC senza batteria è piena e senza numero) | tempo rimasto, andamento della carica, profilo energetico, luminosità (se lo schermo si può regolare), consumi di CPU, GPU, RAM, disco e rete | |
+| | batteria con la percentuale scritta dentro, e spina se è collegata (sui PC senza batteria è piena e senza numero) | carica, tempo rimasto, watt, energia e salute della batteria, andamento della carica, profilo energetico, luminosità (se lo schermo si può regolare), consumi di CPU, GPU, RAM, disco e rete | |
 | | spegnimento, sempre in fondo | blocca, sospendi, esci, riavvia, spegni | gli ultimi tre vanno tenuti premuti |
 
 Pallini: **verde** microfono, **arancione** fotocamera, **blu** posizione, **viola** condivisione dello schermo.
@@ -125,7 +125,7 @@ Sviluppato per un **Nitro AN517-54**. Il driver del kernel (`acer_wmi`, dalla ve
 
 - **Ventole** (pannello della temperatura): `Auto` decide il portatile, `Manual` una velocità per ventola dal 30%, `Max` al massimo.
 - **Protezioni**: sopra 92 °C le ventole vanno al massimo anche in `Manual`, finché non si raffredda. Se il servizio si ferma, e a ogni avvio, si torna in `Auto`.
-- **Profili** (pannello della batteria): `Saver`, `Balanced` e `Perform` cambiano anche il profilo del firmware, come NitroSense. A batteria il portatile può rifiutare `Perform`: in quel caso il pannello lo dice.
+- **Profili** (pannello della batteria): `Saver`, `Balanced` e `Performance` cambiano anche il profilo del firmware, come NitroSense. A batteria il portatile può rifiutare `Performance`: in quel caso il pannello lo dice.
 
 Per controllare dopo l'installazione:
 
