@@ -84,6 +84,10 @@ ShellRoot {
     // The rest of bezel: desktop widgets, overview, peek, screenshots, admin password
     BezelDesktop { }
 
+    // The setting is for Hyprland: hypr/bezel/shake.lua
+    readonly property bool shakeToFind: Config.runtime.misc.shakeToFind
+    onShakeToFindChanged: Quickshell.execDetached(["hyprctl", "eval", `if SHAKE_TO_FIND then SHAKE_TO_FIND(${shakeToFind}) end`])
+
     // Screen time, equalizer, animated wallpaper have to run from the start
     readonly property var running: [Darci.Usage, Darci.Equalizer, Darci.Notifications, Darci.LiveWallpaper, Darci.DayWallpaper]
 

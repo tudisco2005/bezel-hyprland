@@ -1,10 +1,8 @@
 -- Shake to find: shake the mouse and the cursor grows for a moment, so that it is easy to spot.
 -- The idea is from hypr-dynamic-cursors (github.com/VirtCode/hypr-dynamic-cursors). That one is a plugin, to be built again
 -- for each version of Hyprland; this only needs the configuration, and a cursor theme with large pictures
--- (the default one goes up to 144 px). Off, or another size: shakeToFind and shakeSize in your hyprland.lua.
+-- (the default one goes up to 144 px). On and off: SUPER+I, Miscellaneous. The size: shakeSize in your hyprland.lua.
 return function(o)
-    if not o.shakeToFind then return end
-
     local WINDOW    = 1000   -- ms of movement to look at
     local THRESHOLD = 5      -- shaking = way done / size of the area it was done in. Lower: starts sooner
     local AREA      = 100    -- px: smaller movements never count (scribbles, selecting a word)
@@ -15,6 +13,8 @@ return function(o)
     local now, lastShake = 0, nil
     local large, changed = false, -1000
     local fast               -- runs only while the mouse moves or the cursor is large
+
+    local function script(what) hl.exec_cmd(string.format("~/.config/hypr/scripts/cursor.sh %s %s", what, o.shakeSize)) end
 
     local function shaking()
         local way, x1, x2, y1, y2 = 0, math.huge, -math.huge, math.huge, -math.huge
@@ -39,7 +39,7 @@ return function(o)
         -- not before the script is done with the change before
         if wantLarge ~= large and now - changed > 300 then
             large, changed = wantLarge, now
-            hl.exec_cmd(string.format("~/.config/hypr/scripts/cursor.sh %s %s", large and "grow" or "shrink", o.shakeSize))
+            script(large and "grow" or "shrink")
         end
 
         if not large and not wantLarge and now - trail[#trail][3] > WINDOW then
@@ -49,10 +49,24 @@ return function(o)
     end
 
     fast = hl.timer(look, { timeout = MOVING, type = "repeat" })
-    hl.timer(function()
+    local slow = hl.timer(function()
         local pos, last = hl.get_cursor_pos(), trail[#trail]
-        if pos and last and (pos.x ~= last[1] or pos.y ~= last[2]) and not fast:is_enabled() then fast:set_enabled(true) end
+        if pos and (not last or pos.x ~= last[1] or pos.y ~= last[2]) and not fast:is_enabled() then fast:set_enabled(true) end
     end, { timeout = STILL, type = "repeat" })
+
+    -- the shell calls this when the setting changes
+    function SHAKE_TO_FIND(on)
+        if large then script("shrink") end
+        trail, lastShake, large = {}, nil, false
+        fast:set_enabled(false)
+        slow:set_enabled(on)
+    end
+    local settings = io.open((os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/nucleus-shell/config/configuration.json")
+    if settings then
+        if settings:read("a"):find('"shakeToFind"%s*:%s*false') then SHAKE_TO_FIND(false) end
+        settings:close()
+    end
+
     -- setcursor would also write the size into the settings of the GTK apps, at each step
     hl.config({ cursor = { sync_gsettings_theme = false } })
 end

@@ -8,8 +8,7 @@ require("bezel").setup({
     fileManager = "kitty -1 --class yazi -e yazi",
     browser     = nil,      -- nil = system default browser; or e.g. "firefox"
     editor      = "nvim",
-    shakeToFind = true,     -- shake the mouse and the cursor grows, to find it
-    shakeSize   = 4,        -- how many times larger
+    shakeSize   = 4,        -- shake the mouse: how many times larger the cursor gets
 })
 
 -- Monitors: https://wiki.hypr.land/Configuring/Basics/Monitors/

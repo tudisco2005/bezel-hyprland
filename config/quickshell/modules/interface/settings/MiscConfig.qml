@@ -13,6 +13,20 @@ ContentMenu {
 
     ContentCard {
         StyledText {
+            text: "Mouse"
+            font.pixelSize: Metrics.fontSize(20)
+            font.bold: true
+        }
+
+        StyledSwitchOption {
+            title: "Shake to find"
+            description: "Shake the mouse and the cursor grows, until you stop."
+            prefField: "misc.shakeToFind"
+        }
+    }
+
+    ContentCard {
+        StyledText {
             text: "Intelligence"
             font.pixelSize: Metrics.fontSize(20)
             font.bold: true

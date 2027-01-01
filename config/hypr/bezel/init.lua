@@ -12,8 +12,7 @@ M.defaults = {
     browser     = nil,                              -- nil = the system default browser (xdg-settings)
     editor      = "nvim",                           -- $EDITOR for apps started by Hyprland
     workspaces  = 10,                               -- persistent workspaces (the bar shows the same number)
-    shakeToFind = true,                             -- shake the mouse: the cursor grows for a moment
-    shakeSize   = 4,                                -- how many times larger
+    shakeSize   = 4,                                -- shake the mouse: how many times larger the cursor gets
 }
 
 function M.setup(opts)
