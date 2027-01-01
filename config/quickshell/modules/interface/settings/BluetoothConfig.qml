@@ -30,7 +30,7 @@ ContentMenu {
             StyledSwitch {
                 id: powerSwitch
                 checked: root.adapter ? root.adapter.enabled : false
-                onToggled: if (root.adapter) root.adapter.enabled = checked
+                onToggled: checked => { if (root.adapter) root.adapter.enabled = checked; }
             }
         }
 
@@ -59,7 +59,7 @@ ContentMenu {
 
             StyledSwitch {
                 checked: root.adapter ? root.adapter.discoverable : false
-                onToggled: if (root.adapter) root.adapter.discoverable = checked
+                onToggled: checked => { if (root.adapter) root.adapter.discoverable = checked; }
             }
         }
 
@@ -88,7 +88,7 @@ ContentMenu {
 
             StyledSwitch {
                 checked: root.adapter ? root.adapter.discovering : false
-                onToggled: if (root.adapter) root.adapter.discovering = checked
+                onToggled: checked => { if (root.adapter) root.adapter.discovering = checked; }
             }
         }
     }

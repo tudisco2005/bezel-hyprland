@@ -27,7 +27,7 @@ ContentMenu {
             StyledSwitch {
                 id: powerSwitch
                 checked: Network.wifiEnabled
-                onToggled: Network.enableWifi(checked)
+                onToggled: checked => Network.enableWifi(checked)
             }
         }
 
@@ -56,7 +56,7 @@ ContentMenu {
 
             StyledSwitch {
                 checked: Network.scanning
-                onToggled: if (checked) Network.rescan()
+                onToggled: checked => { if (checked) Network.rescan(); }
             }
         }
     }

@@ -14,7 +14,12 @@ Singleton {
 
     function refresh() {
         list.running = true;
-        if (Config.launcher.clipboardImages) small.running = true;
+        if (Config.launcher.clipboardImages) {
+            small.running = true;
+        } else if (Object.keys(ready).length > 0) {     // switched off: the small versions go away
+            ready = {};
+            Quickshell.execDetached(["rm", "-rf", thumbs]);
+        }
     }
     function thumb(name) { return name && ready[name] ? `file://${thumbs}/${name}.png` : ""; }
     function copy(line) { Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", line]); }
