@@ -20,6 +20,7 @@ Item {
     readonly property int maxRows: Math.max(1, Config.launcher.rows)
     readonly property int imageH: 2 * rowH      // pictures in the clipboard history
     readonly property int wallRows: Math.max(1, Math.min(Config.launcher.wallpaperRows, Math.ceil(win.wallIdx.length / 4)))
+    property real restUntil: 0
     function rowHeight(r: var): int { return r.image ? imageH : rowH; }
     readonly property bool grid: win.kind === "wallpapers"
     readonly property int count: grid ? win.wallIdx.length : win.results.length
@@ -171,7 +172,7 @@ Item {
                     Image {
                         id: small
                         visible: status === Image.Ready
-                        anchors { right: bin.left; rightMargin: root.s(28); verticalCenter: parent.verticalCenter }
+                        anchors { right: parent.right; rightMargin: root.s(36); verticalCenter: parent.verticalCenter }
                         width: root.s(132); height: parent.height - root.s(12)
                         source: row.modelData.image ? Clip.thumb(row.modelData.image) : ""
                         fillMode: Image.PreserveAspectFit
@@ -179,24 +180,43 @@ Item {
                         sourceSize: Qt.size(width * 2, height * 2)
                         asynchronous: true
                     }
-                    Txt { id: hint; anchors { right: bin.left; rightMargin: bin.width > 0 ? root.s(4) : root.s(14); verticalCenter: parent.verticalCenter } text: row.sel ? "↵" : ""; color: Theme.m.primary }
+                    Txt { id: hint; anchors { right: parent.right; rightMargin: root.s(14); verticalCenter: parent.verticalCenter } text: row.sel ? "↵" : ""; color: Theme.m.primary }
+                    // Clipboard: pushed to the right, with the mouse, a finger or two on the touchpad, a row is deleted.
+                    // Let go before a third of the way, it comes back
+                    property real slid: 0
+                    property bool held: false
+                    readonly property bool canSlide: win.kind === "clipboard"
+                    readonly property bool enough: slid > width / 3
+                    transform: Translate { x: row.slid }
+                    Behavior on slid { enabled: !row.held; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    function letGo() {
+                        held = false;
+                        if (enough) { slid = width; gone.start(); } else slid = 0;
+                    }
+                    Timer { id: gone; interval: 170; onTriggered: { root.restUntil = Date.now() + 500; win.forget(row.index); } }
+                    Rectangle {
+                        visible: row.slid > 0
+                        x: -row.slid; width: Math.max(0, row.slid - root.s(4)); height: parent.height; radius: root.s(6)
+                        color: row.enough ? Theme.m.error : Theme.m.containerHigh
+                        clip: true
+                        MIcon { x: root.s(12); anchors.verticalCenter: parent.verticalCenter; text: "delete"; color: row.enough ? Theme.m.fgPrimary : Theme.m.fgVariant; font.pixelSize: root.s(22) }
+                    }
                     MouseArea {
                         id: rowArea
+                        property real from: 0
+                        property bool pushed: false
                         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: win.activate(row.index, false)
-                    }
-                    // clipboard: delete this one
-                    MouseArea {
-                        id: bin
-                        readonly property bool there: win.kind === "clipboard"
-                        anchors { right: parent.right; rightMargin: there ? root.s(6) : 0; verticalCenter: parent.verticalCenter }
-                        width: there ? root.s(38) : 0; height: parent.height      // as tall as the row: a near miss must not copy it
-                        visible: there
-                        opacity: row.sel || rowArea.containsMouse || containsMouse ? 1 : 0
-                        hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: win.forget(row.index)
-                        Rectangle { anchors.centerIn: parent; width: root.s(34); height: width; radius: root.s(6); color: Theme.m.container; visible: bin.containsMouse }
-                        MIcon { anchors.centerIn: parent; text: "delete"; color: bin.containsMouse ? Theme.m.error : Theme.m.fgVariant; font.pixelSize: root.s(20) }
+                        preventStealing: pushed
+                        onPressed: mouse => { from = mapToItem(list, mouse.x, 0).x; pushed = false; }
+                        onPositionChanged: mouse => {
+                            if (!pressed || !row.canSlide || gone.running) return;
+                            const dx = mapToItem(list, mouse.x, 0).x - from;
+                            if (!pushed && dx > 10) { pushed = true; row.held = true; }
+                            if (pushed) row.slid = Math.max(0, dx);
+                        }
+                        onReleased: if (pushed) row.letGo()
+                        onCanceled: if (pushed) { row.held = false; row.slid = 0; }
+                        onClicked: if (!pushed) win.activate(row.index, false)
                     }
                 }
                 Txt {
@@ -204,6 +224,41 @@ Item {
                     visible: win.results.length === 0
                     text: win.mode === "clipboard" && win.query === "" ? "clipboard is empty" : "no results"
                     color: Theme.m.outline
+                }
+            }
+
+            // Two fingers to the right on a row of the clipboard. Handled here and not in the row: that one slides away
+            // from under the pointer. Until the fingers stop it is always the row it began on
+            Item {
+                id: swipe
+                property Item row: null
+                anchors.fill: list
+                visible: win.kind === "clipboard" && !root.grid
+                WheelHandler {
+                    orientation: Qt.Horizontal
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => {
+                        if (Math.abs(event.angleDelta.y) > Math.abs(event.angleDelta.x)) return;     // scrolling, not quite straight
+                        // the rest of the movement that deleted a row does not count for the next one
+                        if (Date.now() < root.restUntil) { root.restUntil = Date.now() + 250; return; }
+                        if (!swipe.row) swipe.row = list.itemAt(event.x + list.contentX, event.y + list.contentY);
+                        const r = swipe.row;
+                        if (!r) return;
+                        r.held = true;
+                        r.slid = Math.max(0, Math.min(r.width, r.slid + (event.pixelDelta.x * 1.1 || event.angleDelta.x / 2)));
+                        still.restart();
+                    }
+                }
+                Timer {
+                    id: still
+                    interval: 180
+                    onTriggered: {
+                        const r = swipe.row;
+                        swipe.row = null;
+                        if (!r) return;
+                        if (r.enough) root.restUntil = Date.now() + 700;
+                        r.letGo();
+                    }
                 }
             }
 
@@ -259,7 +314,7 @@ Item {
             width: parent.width; height: root.s(30)
             Txt {
                 x: root.s(16); anchors.verticalCenter: parent.verticalCenter
-                text: win.mode === "clipboard" ? "↵ copy   ⇧del remove   tab mode   esc close"
+                text: win.mode === "clipboard" ? "↵ copy   shift+del delete   tab mode   esc close"
                     : win.kind === "cmd" ? "↵ run   ⇧↵ in terminal   esc close"
                     : win.kind === "files" ? "↵ open   ⇧↵ open folder   esc close"
                     : "↵ open   = calc   > command   / files   ? web   tab mode   esc close"

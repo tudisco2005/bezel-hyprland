@@ -143,7 +143,7 @@ Su AN517-41, AN515-46, AN515-57 e AN515-58 altri proprietari confermano che gli 
 | `SUPER+D` / `M` / `Shift+N` | calendario e meteo / mappa dei workspace / notifiche |
 | `SUPER+K` | lingua della tastiera |
 | `SUPER+A` / `I` | barra laterale nucleus / impostazioni della shell |
-| `SUPER+V` / `W` | appunti (il cestino o `Shift+Canc` eliminano una voce) / sfondo |
+| `SUPER+V` / `W` | appunti (per eliminare una voce trascinala verso destra, o `Shift+Canc`) / sfondo |
 | `SUPER+Q` / `F` / `Z` | chiudi / massimizza / modalità focus |
 | `SUPER+L` / `Esc` | blocca / esci |
 | `Stamp` | screenshot |
