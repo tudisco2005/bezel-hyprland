@@ -11,5 +11,6 @@ Text {
     color: Theme.m.fg
     horizontalAlignment: Text.AlignHCenter
     verticalAlignment: Text.AlignVCenter
-    renderType: Text.QtRendering
+    // the filled shapes of this font overlap, and the usual rendering draws holes where they do
+    renderType: filled ? Text.CurveRendering : Text.QtRendering
 }
