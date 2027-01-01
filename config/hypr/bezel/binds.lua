@@ -135,7 +135,11 @@ return function(o)
     bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"),              "Toggle scratchpad")
     bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), "Move window to scratchpad")
     -- empty scratchpad? SUPER+S opens a drop-down terminal (own class, not the shared instance)
-    hl.workspace_rule({ workspace = "special:magic", on_created_empty = "kitty -1 --class kitty-scratch" })
+    hl.on("workspace.created", function(ws)
+        if ws and ws.name == "special:magic" and ws.is_empty then
+            hl.exec_cmd("kitty -1 --class kitty-scratch")
+        end
+    end)
 
     -- Scroll through existing workspaces with mainMod + scroll
     bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), "Next/previous workspace")
