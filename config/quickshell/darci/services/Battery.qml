@@ -18,6 +18,13 @@ Singleton {
 
     // Each battery on its own, for laptops with more than one
     readonly property var packs: UPower.devices.values.filter(d => d.isLaptopBattery && d.isPresent)
+    readonly property real energy: device.energy                // Wh, all batteries together
+    readonly property real capacity: device.energyCapacity      // Wh when full, today
+    // what is left of the capacity it had when new, 0 if the battery does not tell
+    readonly property real health: {
+        const known = packs.filter(p => p.healthSupported && p.healthPercentage > 0);
+        return known.length ? known.reduce((sum, p) => sum + p.healthPercentage, 0) / known.length : 0;
+    }
     readonly property real watts: Math.abs(device.changeRate)
     // UPower needs a while for its estimate after the plug is pulled: until then, energy left over power draw
     readonly property real secondsLeft: charging ? device.timeToFull

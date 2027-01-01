@@ -259,13 +259,14 @@ Row {
                 font.pixelSize: Theme.bar(14)
                 color: Theme.water
             }
-            BatteryCell { anchors.verticalCenter: parent.verticalCenter; percent: Battery.present ? Battery.percent : 100 }
-            Numeral {
-                font.pixelSize: Theme.bar(13)
-                height: parent.height
-                visible: Battery.present && root.show.batteryPercent
-                text: Battery.packs.length > 1 ? Battery.packs.map(p => `${Math.round(p.percentage * 100)}%`).join(" ") : `${Battery.percent}%`
-                color: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.text
+            Repeater {
+                model: Battery.packs.length > 1 ? Battery.packs.map(p => Math.round(p.percentage * 100)) : [Battery.present ? Battery.percent : 100]
+                BatteryCell {
+                    required property var modelData
+                    anchors.verticalCenter: parent?.verticalCenter
+                    percent: modelData
+                    number: Battery.present && root.show.batteryPercent
+                }
             }
         }
 

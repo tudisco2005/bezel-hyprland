@@ -5,12 +5,12 @@ import qs.darci.bar
 import qs.darci.common
 import qs.darci.services
 
-// Everything about power: battery and time left, power profile, brightness, and what is using it right now
+// Everything about power: battery, power profile, brightness, and what is using it right now
 ColumnLayout {
     id: root
 
     readonly property int contentWidth: 356
-    readonly property color level: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.water
+    readonly property color level: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.good
     readonly property real watts: PowerStats.batteryWatts ?? Battery.watts
 
     property var asked                  // power profile that was just picked
@@ -27,65 +27,60 @@ ColumnLayout {
             .filter(s => s).join(" · ");
     }
 
-    // ---- Battery: charge, time left, draw
+    // ---- Battery
+    Label {
+        text: Battery.present ? "Battery" : "Power"
+        font.pixelSize: 16
+        font.weight: Font.Bold
+    }
+    Numeral {
+        Layout.topMargin: 6
+        text: Battery.present ? `${Battery.percent}%` : "Mains"
+        font.pixelSize: 40
+        color: root.level
+    }
+    Label {
+        Layout.topMargin: 2
+        text: !Battery.present ? "No battery in this machine"
+            : Battery.full ? "Fully charged"
+            : Battery.charging ? (Battery.secondsLeft > 0 ? `Charging, full in ${Format.duration(Battery.secondsLeft)}` : "Charging")
+            : Battery.plugged ? "Plugged in, not charging"
+            : Battery.secondsLeft > 0 ? `${Format.duration(Battery.secondsLeft)} left` : "On battery"
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.topMargin: 16
+        visible: Battery.present
+        implicitHeight: 8
+        radius: 4
+        color: Theme.raiseMore
+        Rectangle {
+            width: Math.max(height, parent.width * Battery.percent / 100)
+            height: parent.height
+            radius: 4
+            color: root.level
+            Behavior on width { NumberAnimation { duration: 300 } }
+        }
+    }
+
+    component Fact: Column {
+        property string figure
+        property string name
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        spacing: 3
+        Numeral { anchors.horizontalCenter: parent.horizontalCenter; text: parent.figure; font.pixelSize: 15; font.weight: Font.Bold }
+        Label { anchors.horizontalCenter: parent.horizontalCenter; text: parent.name; color: Theme.dim; font.pixelSize: 12 }
+    }
     RowLayout {
         Layout.preferredWidth: root.contentWidth
-        spacing: 18
-
-        Ring {
-            implicitWidth: 92
-            implicitHeight: 92
-            thickness: 7
-            track: Theme.raise
-            tint: root.level
-            value: Battery.present ? Battery.percent / 100 : 0
-
-            Column {
-                anchors.centerIn: parent
-                Numeral {
-                    visible: Battery.present
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: `${Battery.percent}%`
-                    font.pixelSize: 23
-                    color: Battery.critical ? Theme.coral : Battery.low ? Theme.amber : Theme.text
-                }
-                Glyph {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: !Battery.present || Battery.plugged
-                    text: Battery.plugIcon
-                    font.pixelSize: Battery.present ? 14 : 30
-                    color: Theme.water
-                }
-            }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 3
-            Numeral {
-                Layout.fillWidth: true
-                text: !Battery.present ? "Mains power"
-                    : Battery.secondsLeft > 0 ? Format.duration(Battery.secondsLeft)
-                    : Battery.full ? "Full"
-                    : Battery.plugged ? "Plugged in" : "Estimating…"
-                font.pixelSize: 21
-            }
-            Label {
-                Layout.fillWidth: true
-                text: !Battery.present ? "No battery in this machine"
-                    : Battery.full ? "Plugged in"
-                    : Battery.charging ? (Battery.secondsLeft > 0 ? "until full, plugged in" : "Charging")
-                    : Battery.plugged ? "Not charging"
-                    : Battery.secondsLeft > 0 ? "left on battery" : "On battery"
-                color: Theme.dim
-            }
-            Label {
-                Layout.fillWidth: true
-                visible: Battery.present && root.watts >= 0.05
-                text: Battery.charging ? `Charging at ${root.watts.toFixed(1)} W` : `Using ${root.watts.toFixed(1)} W`
-                color: Battery.charging ? Theme.water : Theme.coral
-            }
-        }
+        Layout.topMargin: 14
+        visible: Battery.present
+        spacing: 0
+        Fact { figure: `${root.watts.toFixed(1)} W`; name: Battery.charging ? "charging" : "draw" }
+        Fact { Layout.preferredWidth: 1.6; figure: `${Battery.energy.toFixed(1)} / ${Math.round(Battery.capacity)} Wh`; name: "energy" }
+        Fact { visible: Battery.health > 0; figure: `${Math.round(Battery.health)}%`; name: "health" }
     }
 
     // Laptops with two of them
@@ -106,27 +101,54 @@ ColumnLayout {
         }
     }
 
-    BatteryChart {
-        Layout.fillWidth: true
-        Layout.topMargin: 16
-        visible: Battery.present
+    // ---- Power profile
+    Label {
+        Layout.topMargin: 18
+        text: "POWER PROFILE"
+        color: Theme.dim
+        font.pixelSize: 11
+        font.letterSpacing: 2
     }
+    component Profile: MouseArea {
+        id: option
+        property var profile
+        property string name
+        property string icon
+        readonly property bool chosen: Power.PowerProfiles.profile === profile
+        readonly property color ink: !enabled ? Theme.faint : chosen || containsMouse ? Theme.text : Theme.dim
 
-    Segments {
         Layout.fillWidth: true
-        Layout.topMargin: 16
-        options: [
-            { value: Power.PowerProfile.PowerSaver, name: "Saver", icon: "󰌪" },
-            { value: Power.PowerProfile.Balanced, name: "Balanced", icon: "󰗑" },
-            { value: Power.PowerProfile.Performance, name: "Perform", icon: "󰓅", off: !Power.PowerProfiles.hasPerformanceProfile }
-        ]
-        value: Power.PowerProfiles.profile
-        onPicked: value => {
+        Layout.preferredWidth: 1
+        implicitHeight: 62
+        hoverEnabled: true
+        onClicked: {
             root.refused = false;
-            root.asked = value;
-            Power.PowerProfiles.profile = value;
+            root.asked = profile;
+            Power.PowerProfiles.profile = profile;
             answer.restart();
         }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 11
+            color: option.chosen ? Theme.raiseMore : Theme.raise
+            border.width: option.chosen ? 1 : 0
+            border.color: Theme.dim
+        }
+        Column {
+            anchors.centerIn: parent
+            spacing: 6
+            Glyph { anchors.horizontalCenter: parent.horizontalCenter; text: option.icon; font.pixelSize: 19; color: option.ink }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; text: option.name; font.pixelSize: 12; color: option.ink }
+        }
+    }
+    RowLayout {
+        Layout.preferredWidth: root.contentWidth
+        Layout.topMargin: 10
+        spacing: 8
+        Profile { profile: Power.PowerProfile.PowerSaver; name: "Saver"; icon: "󰌪" }
+        Profile { profile: Power.PowerProfile.Balanced; name: "Balanced"; icon: "󰗑" }
+        Profile { profile: Power.PowerProfile.Performance; name: "Performance"; icon: "󰓅"; enabled: Power.PowerProfiles.hasPerformanceProfile }
     }
     // The machine has the last word: some laptops refuse the fastest profile on battery
     Timer { id: answer; interval: 1500; onTriggered: root.refused = Power.PowerProfiles.profile !== root.asked }
@@ -138,10 +160,16 @@ ColumnLayout {
         font.pixelSize: 12
         color: root.refused ? Theme.coral : Theme.dim
         text: root.refused ? "The machine refused this profile" + (Battery.plugged ? "" : ": try again plugged in")
-            : !Power.PowerProfiles.hasPerformanceProfile ? "Perform is not available on this machine"
-            : Power.PowerProfiles.degradationReason === Power.PerformanceDegradationReason.HighTemperature ? "Perform is held back: too hot"
-            : Power.PowerProfiles.degradationReason === Power.PerformanceDegradationReason.LapDetected ? "Perform is held back: the laptop is on a lap"
+            : !Power.PowerProfiles.hasPerformanceProfile ? "Performance is not available on this machine"
+            : Power.PowerProfiles.degradationReason === Power.PerformanceDegradationReason.HighTemperature ? "Performance is held back: too hot"
+            : Power.PowerProfiles.degradationReason === Power.PerformanceDegradationReason.LapDetected ? "Performance is held back: the laptop is on a lap"
             : ""
+    }
+
+    BatteryChart {
+        Layout.fillWidth: true
+        Layout.topMargin: 16
+        visible: Battery.present
     }
 
     LevelSlider {

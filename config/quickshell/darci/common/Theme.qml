@@ -46,6 +46,7 @@ Singleton {
     readonly property color water: Bezel.Base.secondary     // levels, on, flowing
     readonly property color amber: Bezel.Base.warning       // warning, light
     readonly property color danger: Bezel.Base.error
+    readonly property color good: "#8cf48c"                 // a battery that is fine
     readonly property color yellow: "#f2d14b"               // the amber of the theme is too near to the red
 
     function mix(a: color, b: color, t: real): color {
