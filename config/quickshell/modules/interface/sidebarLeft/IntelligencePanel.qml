@@ -344,14 +344,6 @@ Item {
                                 anchors.fill: parent
                                 color: Appearance.m3colors.m3secondaryContainer
                                 roundedPolygon: MaterialShapes.getCookie12Sided()
-
-                                NumberAnimation on rotation {
-                                    from: 0
-                                    to: 360
-                                    duration: 20000
-                                    loops: Animation.Infinite
-                                    running: true
-                                }
                             }
 
                             StyledText {

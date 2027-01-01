@@ -358,7 +358,7 @@ In VMware la shell occupa circa 1 GB di RAM, perché la grafica la disegna la CP
 - **Icone piene con dei buchi.** Le forme di Material Symbols si sovrappongono: la versione piena va disegnata con `Text.CurveRendering`, come fa `MIcon.qml`.
 - **Un elemento trascinato non riceve più la rotella**, perché esce da sotto il puntatore. Il gesto va gestito dal contenitore, come nella lista degli appunti.
 - **`??=` in QML non esiste**, e `top`, `left` e simili sono nomi riservati negli elementi.
-- **Animazioni continue** ridisegnano la finestra a ogni fotogramma. Quella della musica fa 10 passi al secondo per questo.
+- **Animazioni continue** ridisegnano la finestra a ogni fotogramma. Quella della musica fa 10 passi al secondo per questo. Girano anche in una finestra chiusa, se questa resta `visible`.
 - **Macchine virtuali.** Una VM sospesa non si risveglia con mouse e tastiera: `idle.sh` lì non spegne né sospende. Con il driver 3D di VMware i programmi OpenGL cadono: `env.lua` fa disegnare alla CPU.
 - **zsh su CachyOS** avvia powerlevel10k: la riga del prompt lo spegne prima di avviare starship.
 - **hyprlock in VMware** si chiude appena parte se l'immagine per la dissolvenza passa dalla GPU: per questo `hyprlock.conf` ha `screencopy_mode = 1`.

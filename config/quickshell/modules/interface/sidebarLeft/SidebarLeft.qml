@@ -52,14 +52,15 @@ PanelWindow {
     WlrLayershell.namespace: "nucleus:sidebarLeft"
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
-    visible: Config.initialized
+    // closed, there is no window at all: it covers the screen, and the compositor would blend it for nothing
+    visible: Config.initialized && (Globals.visiblility.sidebarLeft || floatingContainer.width > 0 || container.implicitWidth > 0)
     color: "transparent"
     exclusiveZone: 0
     WlrLayershell.keyboardFocus: Compositor.require(["niri", "hyprland"]) && Globals.visiblility.sidebarLeft
 
     HyprlandFocusGrab {
         id: grab
-        active: Compositor.require("hyprland")
+        active: Compositor.require("hyprland") && Globals.visiblility.sidebarLeft
         windows: [sidebarLeft]
     }
 
