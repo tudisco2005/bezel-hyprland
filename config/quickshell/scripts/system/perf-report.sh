@@ -26,11 +26,11 @@ done
 if [ -z "$PID" ]; then
     # the quickshell process that runs this shell
     for p in $(pgrep -x quickshell; pgrep -x qs); do
-        if tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q "nucleus-shell"; then PID="$p"; break; fi
+        if tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -qv -- "/live"; then PID="$p"; break; fi
     done
 fi
 if [ -z "$PID" ] || [ ! -d "/proc/$PID/task" ]; then
-    echo "Could not find the running shell (is it started with -c nucleus-shell?). Use --pid PID."
+    echo "Could not find the running shell. Use --pid PID."
     exit 1
 fi
 
@@ -89,6 +89,6 @@ cat <<'TXT'
 * Compositor (niri / Hyprland) high while the shell is low -> look at the surface list: many big
   translucent full-screen surfaces cost the compositor on every redraw.
 * To see the renderer in use (software rendering = "llvmpipe"), start the shell with:
-      QSG_INFO=1 quickshell -c nucleus-shell 2>&1 | grep -i -E "renderer|backend|llvmpipe"
-* To compare render loops: QSG_RENDER_LOOP=basic quickshell -c nucleus-shell
+      QSG_INFO=1 quickshell 2>&1 | grep -i -E "renderer|backend|llvmpipe"
+* To compare render loops: QSG_RENDER_LOOP=basic quickshell
 TXT
