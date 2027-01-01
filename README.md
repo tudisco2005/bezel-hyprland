@@ -148,6 +148,15 @@ Su AN517-41, AN515-46, AN515-57 e AN515-58 altri proprietari confermano che gli 
 | `SUPER+L` / `Esc` | blocca / esci |
 | `Stamp` | screenshot |
 
+Sul touchpad:
+
+| Gesto | |
+|---|---|
+| 3 dita in su / in giù | apre / chiude la panoramica (`SUPER+Tab`) |
+| 3 o 4 dita verso destra / sinistra | workspace successivo / precedente |
+| 4 dita in verticale | scratchpad (`SUPER+S`) |
+| `SUPER` + pizzico | ingrandisce lo schermo |
+
 ## Sfondi animati
 
 Metti un video (`mp4`, `webm`, `mkv`, `mov`, `m4v`, `avi`) o una GIF in `~/Pictures/Wallpapers` e sceglilo con `SUPER+W`: le anteprime animate hanno il simbolo ▶. `aurora.mp4` è un esempio già pronto.
