@@ -5,6 +5,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.bezel.config
 
 Singleton {
     id: root
@@ -19,7 +20,7 @@ Singleton {
     }
 
     function score(e, q) {
-        const used = Math.min(30, root.used(e.id));
+        const used = Config.launcher.sortByUse ? Math.min(30, root.used(e.id)) : 0;
         if (!q) return used;
         const n = (e.name ?? "").toLowerCase();
         const extra = ((e.genericName ?? "") + " " + (e.keywords ?? []).join(" ") + " " + (e.comment ?? "")).toLowerCase();

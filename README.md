@@ -199,6 +199,7 @@ Le versioni sono fissate, con sha256, in `packages/tools.txt` e `packages/hyprmo
 | monitor, tastiera, app predefinite, tue scorciatoie | `~/.config/hypr/hyprland.lua` |
 | barra: città del meteo, cosa mostrare, altezza, numero di workspace, soglie degli avvisi, apertura al passaggio del mouse | `SUPER+I` → Bar |
 | colori | `SUPER+I` → Appearance: schema fisso `bezel`, o generato dallo sfondo |
+| launcher: dimensione, posizione, righe, motore di ricerca, anteprime delle immagini copiate | `SUPER+I` → Launcher |
 | sfondi | immagini, video e GIF in `~/Pictures/Wallpapers`, poi `SUPER+W` |
 | font e misure | `~/.config/quickshell/bezel/config/Theme.qml` |
 

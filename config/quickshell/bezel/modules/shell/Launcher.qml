@@ -127,14 +127,14 @@ PanelWindow {
         }
         if (kind === "clipboard") {
             return Clip.items.filter(i => !q || i.text.toLowerCase().includes(q)).slice(0, 50)
-                .map(i => ({ sym: i.text.startsWith("Image ") ? "image" : "content_paste", title: i.text.replace(/\s+/g, " ").slice(0, 120), sub: "", line: i.line, run: () => Clip.copy(i.line) }));
+                .map(i => ({ sym: i.info ? "image" : "content_paste", title: i.text.replace(/\s+/g, " ").slice(0, 120), sub: i.info, image: Config.launcher.clipboardImages ? i.image : "", line: i.line, run: () => Clip.copy(i.line) }));
         }
         // apps (+ system commands when the query names them)
         const apps = Apps.search(q, 40).map(e => ({ icon: Quickshell.iconPath(e.icon, true), title: e.name, sub: e.genericName || e.comment || "", run: () => Apps.launch(e) }));
         const sys = q ? system.filter(s => s[1].toLowerCase().includes(q)).map(s => ({ sym: s[0], title: s[1], sub: "System", run: () => Quickshell.execDetached(s[2]) })) : [];
         const r = calc(q);
         return (r !== null ? [{ sym: "calculate", title: r, sub: "Enter to copy", run: () => Quickshell.execDetached(["wl-copy", r]) }] : [])
-            .concat(sys, apps, q ? [webRow(query.trim())] : []);
+            .concat(sys, apps, q && Config.launcher.showWebRow ? [webRow(query.trim())] : []);
     }
 
     // ---------- file search ("/"): fd in the home, names only, respects .gitignore, skips hidden ----------
@@ -246,7 +246,7 @@ PanelWindow {
     Item {
         id: box
         x: Math.round(Theme.size.barWidth + (win.width - Theme.size.barWidth - Theme.size.frameSide - width) / 2)
-        y: Math.round(win.height * 0.2)
+        y: Math.round(Math.min(win.height * Config.launcher.fromTop / 100, Math.max(Theme.size.barHeight, win.height - height - 20)))
         width: panel.width; height: panel.implicitHeight
         visible: win.sized
         transformOrigin: Item.Top

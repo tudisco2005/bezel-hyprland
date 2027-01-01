@@ -2,6 +2,7 @@ pragma Singleton
 // Settings not related to the look.
 import QtQuick
 import Quickshell
+import qs.config as Nucleus
 
 Singleton {
     // locale for time and date: "" = system locale, or e.g. "it_IT"
@@ -26,7 +27,13 @@ Singleton {
 
 
     // launcher web search ("?" prefix, and the last row of every app search): %s = what was typed
-    readonly property string webSearch: "https://www.google.com/search?q=%s"
+    readonly property var launcher: Nucleus.Config.runtime.launcher      // SUPER+I > Launcher
+    readonly property string webSearch: ({
+        duckduckgo: "https://duckduckgo.com/?q=%s",
+        bing: "https://www.bing.com/search?q=%s",
+        startpage: "https://www.startpage.com/do/search?q=%s",
+        ecosia: "https://www.ecosia.org/search?q=%s"
+    })[launcher.webSearchEngine] ?? "https://www.google.com/search?q=%s"
 
     // commands launched from the bar
     readonly property QtObject cmd: QtObject {

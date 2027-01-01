@@ -236,8 +236,18 @@ Singleton {
             }
             property JsonObject launcher: JsonObject {
                 property bool fuzzySearchEnabled: true
-                property string webSearchEngine: "google"
+                property string webSearchEngine: "google" // google, duckduckgo, bing, startpage, ecosia
                 property string layout: "grid"
+                // modules/interface/settings/LauncherConfig.qml, used by bezel/modules/shell/Launcher*.qml
+                property int size: 110              // percent
+                property int rows: 6                // at most, before it scrolls
+                property int wallpaperRows: 2
+                property int fromTop: 20            // percent of the height of the screen
+                property bool showDescriptions: true
+                property bool showHints: true       // line of keys at the bottom
+                property bool showWebRow: true      // "Search the web" below the apps
+                property bool sortByUse: true
+                property bool clipboardImages: true
             }
             property JsonObject dock: JsonObject {
                 property bool enabled: false

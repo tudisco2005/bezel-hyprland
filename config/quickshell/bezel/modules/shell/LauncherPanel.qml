@@ -14,15 +14,18 @@ Item {
     id: root
     required property var win
     // every size in here is given for 1 and grows with this
-    readonly property real zoom: 1.1
+    readonly property real zoom: Math.max(50, Config.launcher.size) / 100
     function s(size: real): int { return Math.round(size * zoom); }
     readonly property int rowH: s(46)
-    readonly property int maxRows: 6
+    readonly property int maxRows: Math.max(1, Config.launcher.rows)
+    readonly property int imageH: 2 * rowH      // pictures in the clipboard history
+    readonly property int wallRows: Math.max(1, Math.min(Config.launcher.wallpaperRows, Math.ceil(win.wallIdx.length / 4)))
+    function rowHeight(r: var): int { return r.image ? imageH : rowH; }
     readonly property bool grid: win.kind === "wallpapers"
     readonly property int count: grid ? win.wallIdx.length : win.results.length
-    readonly property int bodyH: grid ? 2 * s(112) + 2 * s(6)
+    readonly property int bodyH: grid ? wallRows * s(112) + 2 * s(6)
                                : count === 0 ? (win.query !== "" || win.mode !== "apps" ? s(52) : 0)
-                               : Math.min(count, maxRows) * rowH + 2 * s(6)
+                               : Math.min(win.results.slice(0, maxRows).reduce((sum, r) => sum + rowHeight(r), 0), maxRows * rowH) + 2 * s(6)
 
     width: s(640)
     implicitHeight: col.implicitHeight
@@ -139,15 +142,26 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool sel: index === win.current
-                    width: list.width; height: root.rowH; radius: root.s(6)
+                    width: list.width; height: root.rowHeight(modelData); radius: root.s(6)
                     color: sel ? Theme.m.secondaryContainer : rowArea.containsMouse ? Theme.m.container : "transparent"
                     // selected: amber bar on the left, like a cursor line
                     Rectangle { visible: row.sel; x: 0; width: 3; height: parent.height - 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.m.primary }
                     Item {
                         id: ico
-                        x: root.s(12); width: root.s(28); height: root.s(28); anchors.verticalCenter: parent.verticalCenter
+                        readonly property string thumb: row.modelData.image ? Clip.thumb(row.modelData.image) : ""
+                        x: root.s(12); width: row.modelData.image ? root.s(132) : root.s(28); height: row.modelData.image ? row.height - root.s(12) : root.s(28); anchors.verticalCenter: parent.verticalCenter
                         IconImage { anchors.fill: parent; source: row.modelData.icon ?? ""; visible: !!row.modelData.icon; asynchronous: true }
-                        MIcon { anchors.centerIn: parent; visible: !row.modelData.icon; text: row.modelData.sym ?? ""; filled: row.sel; color: row.sel ? Theme.m.primary : Theme.m.fgVariant; font.pixelSize: root.s(22) }
+                        // a picture that was copied, in small
+                        Image {
+                            id: small
+                            anchors.fill: parent
+                            visible: status === Image.Ready
+                            source: ico.thumb
+                            fillMode: Image.PreserveAspectFit
+                            sourceSize: Qt.size(ico.width * 2, ico.height * 2)
+                            asynchronous: true
+                        }
+                        MIcon { anchors.centerIn: parent; visible: !row.modelData.icon && !small.visible; text: row.modelData.sym ?? ""; filled: row.sel; color: row.sel ? Theme.m.primary : Theme.m.fgVariant; font.pixelSize: root.s(22) }
                     }
                     Txt {
                         id: ttl
@@ -160,6 +174,7 @@ Item {
                     // subtitle on the same line, dimmer (Spotlight-like)
                     Txt {
                         anchors { left: ttl.right; leftMargin: root.s(10); right: hint.left; rightMargin: root.s(10); verticalCenter: parent.verticalCenter }
+                        visible: Config.launcher.showDescriptions || win.kind !== "apps"
                         text: row.modelData.sub; elide: Text.ElideRight
                         color: Theme.m.outline; font.pixelSize: root.s(Theme.font.small)
                     }
@@ -224,9 +239,9 @@ Item {
         }
 
         // ---------- key hints ----------
-        Rectangle { visible: root.bodyH > 0; width: parent.width; height: 1; color: Theme.m.outlineVariant }
+        Rectangle { visible: root.bodyH > 0 && Config.launcher.showHints; width: parent.width; height: 1; color: Theme.m.outlineVariant }
         Item {
-            visible: root.bodyH > 0
+            visible: root.bodyH > 0 && Config.launcher.showHints
             width: parent.width; height: root.s(30)
             Txt {
                 x: root.s(16); anchors.verticalCenter: parent.verticalCenter

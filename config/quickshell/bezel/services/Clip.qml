@@ -3,12 +3,20 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.bezel.config
 
 Singleton {
     id: root
-    property var items: []          // [{ line, text }] (line = full cliphist line, needed to copy/delete)
+    // [{ line, text, image, info }] (line = full cliphist line, needed to copy/delete; image = name of its small version)
+    property var items: []
+    property var ready: ({})        // small versions that exist, by name: see scripts/clip-thumbs.sh
+    readonly property string thumbs: Quickshell.env("XDG_RUNTIME_DIR") + "/bezel-clip"
 
-    function refresh() { list.running = true; }
+    function refresh() {
+        list.running = true;
+        if (Config.launcher.clipboardImages) small.running = true;
+    }
+    function thumb(name) { return name && ready[name] ? `file://${thumbs}/${name}.png` : ""; }
     function copy(line) { Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist decode | wl-copy', "sh", line]); }
     function remove(line) {
         Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | cliphist delete', "sh", line]);
@@ -21,8 +29,21 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: root.items = text.split("\n").filter(l => l).slice(0, 200).map(l => {
                 const t = l.split("\t").slice(1).join("\t");
-                return { line: l, text: t.startsWith("[[ binary") ? "Image " + (t.match(/\d+x\d+/)?.[0] ?? "") : t };
+                if (!t.startsWith("[[ binary")) return { line: l, text: t, image: "", info: "" };
+                // "[[ binary data 2 MiB png 1920x947 ]]"
+                const [, size, type, pixels] = t.match(/^\[\[ binary data (.+?) (\w+) (\d+x\d+) \]\]/) ?? [];
+                return { line: l, text: pixels ? `Image ${pixels.replace("x", " × ")}` : "Image", image: pixels ? String(Qt.md5(l)) : "", info: pixels ? `${type.toUpperCase()}, ${size}` : "" };
             })
+        }
+    }
+    Process {
+        id: small
+        command: [Quickshell.shellPath("bezel/scripts/clip-thumbs.sh"), root.thumbs]
+        stdout: SplitParser {
+            onRead: name => {
+                if (root.ready[name]) return;
+                root.ready = Object.assign({}, root.ready, { [name]: true });
+            }
         }
     }
 }

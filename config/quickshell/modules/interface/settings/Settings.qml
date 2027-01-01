@@ -56,6 +56,7 @@ Scope {
                 { "header": true, "label": "Customization" },
                 { "icon": "toolbar", "label": "Bar", "page": 4 },
                 { "icon": "dock_to_bottom", "label": "Dock", "page": 5 },
+                { "icon": "search", "label": "Launcher", "page": 11 },
                 { "icon": "wallpaper", "label": "Wallpapers", "page": 6 },
                 { "icon": "extension", "label": "Plugins", "page": 7 },
                 { "icon": "store", "label": "Store", "page": 8 },
@@ -210,6 +211,7 @@ Scope {
                     LazyPage { stack: settingsStack; page: 8; sourceComponent: Store {} }
                     LazyPage { stack: settingsStack; page: 9; sourceComponent: MiscConfig {} }
                     LazyPage { stack: settingsStack; page: 10; sourceComponent: About {} }
+                    LazyPage { stack: settingsStack; page: 11; sourceComponent: LauncherConfig {} }
                 }
             }
         }
